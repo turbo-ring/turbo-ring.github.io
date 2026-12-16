@@ -2,6 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Turbo Ring">
+<meta name="theme-color" content="#0b0c10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" id="vp" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Turbo Ring</title>
 <meta name="claude:search" content="Turbo Ring ist ein 3D-Autorennspiel im Browser mit Verfolger-, Cockpit- und Draufsicht-Kamera, fünf Strecken durch Stadt, Küste, Wald, Alpen und Canyon und einer Tuning-Garage mit Lack, Folierung, Felgen, Spoiler, Fahrwerk und Neon. Freunde treten über einen fünfstelligen Code bei und stehen in der Lobby mit Namen nebeneinander. Booster, Item-Kapseln mit Nitro, Bananenschale und Schild, Start-Ampel und Rundenzähler. Ähnlich wie Arcade-Racer und Kart-Rennspiele.">
@@ -95,7 +102,9 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 #s-menu .mode b{display:block;font-size:19px}
 #s-menu .mode small{display:block;font:600 13px Barlow,sans-serif;opacity:.75}
 #s-menu .m-gar{grid-area:gar;align-self:end;justify-self:start;display:grid;gap:10px;width:min(420px,100%)}
-#s-menu .m-gb{display:grid;grid-template-columns:1.4fr 1fr}
+#s-menu .m-gb{display:grid;grid-template-columns:1.4fr 1fr auto}
+#s-menu .fsb{min-width:56px;font-size:22px;padding:0 12px}
+#s-menu .setb{white-space:nowrap;font-size:16px}
 #s-menu .garb{font-size:20px;min-height:60px}
 #s-menu .setb{background:rgba(10,10,14,.7);color:#fff;border-color:rgba(255,255,255,.5)}
 #s-menu .slot{aspect-ratio:16/10}
@@ -166,6 +175,7 @@ tr.me td{background:#fff6cc}
 #rpm i.on{background:#2fd65a}#rpm i.on.w{background:var(--yel)}#rpm i.on.r{background:#ff3b30}
 #gear{font-size:14px;font-family:Barlow,sans-serif;font-weight:800;opacity:.85}
 #mini{position:absolute;right:12px;top:118px;width:160px;height:120px;background:rgba(10,10,14,.55);border-radius:14px}
+#fshint{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(5,6,10,.7)}#fshint.on{display:grid}#fshint .card{max-width:460px;gap:10px;max-height:calc(100dvh - 24px);overflow:auto}#fshint h2{font-size:22px;margin:0}#fshint p,#fshint ol{font-size:15px}
 #pause{position:absolute;top:12px;left:50%;transform:translateX(-50%);pointer-events:auto;min-height:44px;background:var(--glass);font-size:15px}
 #cam{position:absolute;top:64px;left:50%;transform:translateX(-50%);pointer-events:auto;min-height:40px;background:var(--glass);font-size:14px;padding:6px 14px}
 #lights{position:absolute;top:22%;left:50%;transform:translateX(-50%);display:none;gap:16px;background:#111;border-radius:22px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
@@ -231,6 +241,7 @@ tr.me td{background:#fff6cc}
   <div id="lights"><i></i><i></i><i></i></div>
   <div id="cd"></div>
   <div id="toast"></div>
+
   <div class="pad" id="padl">
     <button class="k" id="kleft" type="button" aria-label="Links lenken"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 20 22 50l30 30M80 20 50 50l30 30"/></svg></button>
     <button class="k" id="kright" type="button" aria-label="Rechts lenken"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M48 20l30 30-30 30M20 20l30 30-30 30"/></svg></button>
@@ -242,6 +253,10 @@ tr.me td{background:#fff6cc}
   </div>
 </div>
 
+<div id="fshint" role="dialog" aria-modal="true" aria-labelledby="fsh-t"><div class="card col"><h2 id="fsh-t">Vollbild auf dem iPhone</h2>
+    <p style="margin:0">Safari erlaubt auf dem iPhone kein echtes Vollbild für Webseiten. So spielst du trotzdem ohne Browserleiste:</p>
+    <ol style="margin:0;padding-left:22px;line-height:1.6"><li>Tippe unten in Safari auf <b>Teilen</b> (das Viereck mit dem Pfeil).</li><li>Wähle <b>Zum Home-Bildschirm</b> und tippe auf <b>Hinzufügen</b>.</li><li>Starte Turbo Ring über das neue Symbol. Es öffnet sich dann wie eine App im Vollbild.</li></ol>
+    <button class="pri" id="fshok" type="button">Alles klar</button></div></div>
 <section class="scr" id="s-unl" aria-live="polite">
   <div class="slot" data-slot="unl"></div>
   <div class="u-fx" id="ufx"></div>
@@ -284,7 +299,7 @@ tr.me td{background:#fff6cc}
   </div>
   <div class="m-gar">
     <div class="slot" data-slot="menu"></div>
-    <div class="row m-gb"><button class="pri garb" id="bgar" type="button">🔧 Garage</button><button class="ghost setb" id="bset" type="button" aria-label="Einstellungen">⚙️ Einstellungen</button></div>
+    <div class="row m-gb"><button class="pri garb" id="bgar" type="button">🔧 Garage</button><button class="ghost setb" id="bset" type="button" aria-label="Einstellungen">⚙️ Einstellungen</button><button class="ghost setb fsb" type="button" aria-label="Vollbild" title="Vollbild">⛶</button></div>
   </div>
 </section>
 
@@ -363,7 +378,7 @@ tr.me td{background:#fff6cc}
   <div class="card col">
     <h2>Pause</h2>
     <p style="margin:0" id="pnote"></p>
-    <div class="row"><button class="pri" id="bres" type="button">Weiterfahren</button><button class="ghost" id="bpset" type="button">Einstellungen</button><button class="ghost" id="bquit" type="button">Rennen verlassen</button></div>
+    <div class="row"><button class="pri" id="bres" type="button">Weiterfahren</button><button class="ghost" id="bpset" type="button">Einstellungen</button><button class="ghost fsb fsl" type="button">⛶ Vollbild</button><button class="ghost" id="bquit" type="button">Rennen verlassen</button></div>
   </div>
 </section>
 
@@ -479,7 +494,12 @@ function build(t){
   if(t.reg==='forest'){let best=null;for(let i=Math.floor(N*0.3);i<N*0.8;i++){const k=t.k[i];if(Math.abs(k)<0.0018)continue;const sd=-Math.sign(k),a=ang[i],nx=-Math.sin(a)*sd,ny=Math.cos(a)*sd,D=t.hw+330;
       let ok=true;for(let f=0.35;f<=1.25&&ok;f+=0.15){const px=xs[i]+nx*D*f,py=ys[i]+ny*D*f;if(nearestFull(t,px,py).d<Math.min(D*f,t.hw+300)-2)ok=false}
       if(ok&&(!best||Math.abs(k)>best.k))best={i,sd,k:Math.abs(k),ux:nx,uy:ny,ox:xs[i]+nx*t.hw,oy:ys[i]+ny*t.hw,cx:xs[i]+nx*D,cy:ys[i]+ny*D,len:D-t.hw,w:40,r:125}}
-    t.egg=best;if(best)t.deco=deco.filter(o=>Math.hypot(o.x-best.cx,o.y-best.cy)>best.r+60&&!inEggPath(best,o.x,o.y,60))}
+    t.egg=best;if(best){const e=best,px=-e.uy,py=e.ux,rr=rng(4242);e.fx=e.cx+px*88+e.ux*18;e.fy=e.cy+py*88+e.uy*18;
+      t.deco=deco.filter(o=>Math.hypot(o.x-e.cx,o.y-e.cy)>e.r+60&&!inEggPath(e,o.x,o.y,60));
+      // dense pine forest around the clearing and along the track so the wreck can't be seen from the road
+      const add=(x,y)=>{if(Math.hypot(x-e.cx,y-e.cy)<e.r+12||inEggPath(e,x,y,14)||nearestFull(t,x,y).d<t.hw+112)return;t.deco.push({type:'pine',x,y,dd:nearestFull(t,x,y).d,s:0.95+rr()*0.6,v:rr()})};
+      for(let k=0;k<260;k++){const an=rr()*Math.PI*2,d=e.r+16+Math.sqrt(rr())*150;add(e.cx+Math.cos(an)*d,e.cy+Math.sin(an)*d)}
+      for(let k=0;k<200;k++){const al=40+rr()*(e.len-30),sd=rr()<0.5?-1:1,lat=e.w+16+rr()*120;add(e.ox+e.ux*al+px*lat*sd,e.oy+e.uy*al+py*lat*sd)}}}
   const calm=i=>{let m=0;for(let k=-8;k<=12;k++)m=Math.max(m,t.curv[(i+k+N)%N]);return m};
   t.pads=[];for(let i=Math.floor(N*0.1);i<N-40&&t.pads.length<4;i+=4){if(calm(i)<0.16&&t.pads.every(q=>Math.abs(q.i-i)>N/6)){const a=ang[i],o=(t.pads.length%2?1:-1)*t.hw*0.35;t.pads.push({i,a,x:xs[i]-Math.sin(a)*o,y:ys[i]+Math.cos(a)*o})}}
   t.boxRows=[0.27,0.55,0.8].map(f=>{let i=Math.floor(N*f);for(let k=0;k<60&&calm(i)>0.25;k++)i=(i+3)%N;const a=ang[i];return[-0.55,0,0.55].map(o=>({x:xs[i]-Math.sin(a)*o*t.hw,y:ys[i]+Math.cos(a)*o*t.hw}))});
@@ -623,7 +643,7 @@ function physics(c,inp,dt,T){
   let n=nearest(T,c.x,c.y,c.idx);
   const lim=T.hw+90;
   if(n.d>lim&&T.egg&&inEgg(T,c.x,c.y)){n={i:n.i,d:n.d};
-    if(c===S.me&&!prof.ufo&&Math.hypot(c.x-T.egg.cx,c.y-T.egg.cy)<85)ufoFound()}
+    if(c===S.me&&!prof.ufo&&Math.hypot(c.x-T.egg.fx,c.y-T.egg.fy)<90)ufoFound()}
   else if(n.d>lim&&T.egg&&inEgg(T,ox,oy)){c.x=ox;c.y=oy;c.vx*=-0.3;c.vy*=-0.3;if(c===S.me){S.shake=0.25;sfx('hit')}n=nearest(T,c.x,c.y,c.idx)}
   else if(n.d>lim){const px=T.xs[n.i],py=T.ys[n.i],ux=(c.x-px)/n.d,uy=(c.y-py)/n.d;c.x=px+ux*lim;c.y=py+uy*lim;
     const out=c.vx*ux+c.vy*uy;if(out>0){c.vx-=ux*out*1.5;c.vy-=uy*out*1.5;if(c===S.me&&out>120){S.shake=0.35;sfx('hit')}}c.vx*=0.7;c.vy*=0.7;n={i:n.i,d:lim}}
@@ -1171,7 +1191,7 @@ function sky3D(T,Wd){
 // barriers, grandstands, billboards, lamps and region landmarks; returns zones the random scenery keeps clear of
 function trackside3D(T,Wd){
   const R=T.R,N=T.N,hw=T.hw,q=prof.set.q==='hoch',r=rng(T.N*7+3),clear=[];
-  if(T.egg){const e=T.egg;clear.push([e.cx,e.cy,e.r+40]);for(let f=0;f<=1;f+=0.1)clear.push([e.ox+e.ux*e.len*f,e.oy+e.uy*e.len*f,e.w+40])}
+  if(T.egg){const e=T.egg;clear.push([e.cx,e.cy,e.r+8]);for(let f=0;f<=1;f+=0.05)clear.push([e.ox+e.ux*e.len*f,e.oy+e.uy*e.len*f,e.w+10])}
   const P=(i,o)=>{i=((i%N)+N)%N;const a=T.ang[i];return[T.xs[i]-Math.sin(a)*o,T.ys[i]+Math.cos(a)*o,a]};
   const std=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.7,flatShading:true},o||{}));
   // armco rails along the outer edge, tyre walls on the outside of tight corners
@@ -1225,8 +1245,8 @@ function trackside3D(T,Wd){
   if(T.reg==='forest'&&T.egg){const e=T.egg,a=Math.atan2(e.uy,e.ux),hy=terrH(T,e.cx,e.cy);
     const dirt=std('#6b5434'),path=new THREE.Mesh(new THREE.PlaneGeometry(e.len+30,e.w*1.6),dirt);path.rotation.set(-Math.PI/2,0,-a);path.position.set(e.ox+e.ux*e.len/2,0.45,e.oy+e.uy*e.len/2);Wd.add(path);
     const gl=new THREE.Mesh(new THREE.CircleGeometry(e.r+25,28),std('#4f6b35'));gl.rotation.x=-Math.PI/2;gl.position.set(e.cx,hy+0.5,e.cy);Wd.add(gl);
-    const sc=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:'#1c1a17'}));sc.scale.set(60,22,1);sc.rotation.set(-Math.PI/2,0,-a+0.5);sc.position.set(e.cx-e.ux*20,hy+0.7,e.cy-e.uy*20);Wd.add(sc);
-    const U=new THREE.Group();U.position.set(e.cx+e.ux*15,hy+1,e.cy+e.uy*15);U.rotation.set(0.32,a+2.2,-0.18);U.scale.setScalar(1.35);
+    const sc=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:'#1c1a17'}));sc.scale.set(60,22,1);sc.rotation.set(-Math.PI/2,0,-a+0.5);sc.position.set(e.fx-e.ux*20,hy+0.7,e.fy-e.uy*20);Wd.add(sc);
+    const U=new THREE.Group();U.position.set(e.fx,hy+1,e.fy);U.rotation.set(0.32,a+2.2,-0.18);U.scale.setScalar(1.35);
     const metal=new THREE.MeshStandardMaterial({color:'#aeb6c0',metalness:0.85,roughness:0.3,envMap:R3.env||null});
     const disc=new THREE.Mesh(new THREE.SphereGeometry(30,28,12),metal);disc.scale.y=0.26;U.add(disc);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(29,2,8,32),std('#7c858f',{metalness:0.7}));rim.rotation.x=Math.PI/2;U.add(rim);
@@ -1235,18 +1255,35 @@ function trackside3D(T,Wd){
     Wd.add(U);
     // smoke puffs rising from the wreck
     const smoke=[];for(let k=0;k<7;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(6,8,6),new THREE.MeshBasicMaterial({color:'#9a9a9a',transparent:true,opacity:0.35,depthWrite:false}));m.position.set(e.cx,hy,e.cy);Wd.add(m);smoke.push(m)}
-    // the alien waits next to the gap and waves
-    const [ax,ay]=P(e.i-6,e.sd*(hw+46)),A=new THREE.Group();A.position.set(ax,0,ay);A.rotation.y=-T.ang[e.i]+(e.sd>0?Math.PI:0)+Math.PI/2;
-    const skin=new THREE.MeshStandardMaterial({color:'#6fe04a',roughness:0.6}),eyeM=new THREE.MeshBasicMaterial({color:'#08090c'});
-    const bd=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CapsuleGeometry(4,8,4,8):new THREE.CylinderGeometry(4,4,14,8),skin);bd.position.y=9;A.add(bd);
-    for(const z of [-2,2]){const lg=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,6,6),skin);lg.position.set(0,3,z);A.add(lg)}
-    const hd=new THREE.Mesh(new THREE.SphereGeometry(6.5,16,12),skin);hd.scale.set(1,1.2,1);hd.position.y=22;A.add(hd);
-    for(const z of [-2.6,2.6]){const ey=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,8),eyeM);ey.scale.set(0.6,1.3,1);ey.position.set(5.2,22.5,z);ey.rotation.x=z>0?-0.3:0.3;A.add(ey)}
-    for(const z of [-2,2]){const an=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,6,5),skin);an.position.set(0,30,z);an.rotation.x=z*0.15;A.add(an);const bl=new THREE.Mesh(new THREE.SphereGeometry(1.2,8,6),new THREE.MeshBasicMaterial({color:'#e6ff4a'}));bl.position.set(0,33,z*1.25);A.add(bl)}
-    const armL=new THREE.Group();armL.position.set(0,13,4.5);const al=new THREE.Mesh(new THREE.CylinderGeometry(1,1,9,6),skin);al.position.y=4.5;armL.add(al);A.add(armL);
-    const armR=new THREE.Mesh(new THREE.CylinderGeometry(1,1,9,6),skin);armR.position.set(0,9,-5);armR.rotation.x=0.4;A.add(armR);
-    A.scale.setScalar(1.5);Wd.add(A);
-    R3.egg={lamps,smoke,arm:armL,x:e.cx,y:e.cy,h:hy};
+    // the alien waits next to the gap, faces the oncoming cars and waves
+    const [ax,ay]=P(e.i-7,e.sd*(hw+44)),ta=T.ang[e.i-7],fx=-Math.cos(ta)*0.55-e.ux*0.85,fy=-Math.sin(ta)*0.55-e.uy*0.85,A=new THREE.Group();
+    A.position.set(ax,terrH(T,ax,ay),ay);A.rotation.y=Math.atan2(-fy,fx);
+    const skin=new THREE.MeshStandardMaterial({color:'#7be34f',roughness:0.45}),suit=new THREE.MeshStandardMaterial({color:'#c9d1da',metalness:0.75,roughness:0.25,envMap:R3.env||null}),
+      dark=new THREE.MeshStandardMaterial({color:'#05060a',roughness:0.05,metalness:0.6}),hi=new THREE.MeshBasicMaterial({color:'#ffffff'});
+    const add=(g,m,x,y,z,sx,sy,sz,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);(par||A).add(o);return o};
+    // legs and boots
+    for(const z of [-1.8,1.8]){add(new THREE.CylinderGeometry(0.9,1,7,8),suit,0,3.8,z);add(new THREE.SphereGeometry(1.4,10,8),suit,0.8,0.6,z,1.5,0.6,1)}
+    // slim suited body with a glowing belt and chest badge
+    add(new THREE.SphereGeometry(3.4,16,12),suit,0,10.5,0,0.85,1.45,1);
+    add(new THREE.TorusGeometry(2.95,0.45,6,20),new THREE.MeshBasicMaterial({color:'#7dff4a'}),0,8.6,0,1,1,1).rotation.x=Math.PI/2;
+    add(new THREE.CircleGeometry(0.9,12),new THREE.MeshBasicMaterial({color:'#b45cff'}),2.85,12,0).rotation.y=Math.PI/2;
+    add(new THREE.CylinderGeometry(0.8,1,2,8),skin,0,15.2,0);
+    // big head with almond eyes and highlights
+    const H=new THREE.Group();H.position.set(0,20,0);A.add(H);
+    add(new THREE.SphereGeometry(5,24,18),skin,0,0,0,1,1.12,1.05,H);add(new THREE.SphereGeometry(3,16,12),skin,0.8,-3.2,0,1,0.8,0.9,H);
+    for(const z of [-2.1,2.1]){const ey=add(new THREE.SphereGeometry(1.9,16,12),dark,3.9,0.6,z,0.55,1,1.55,H);ey.rotation.x=z>0?-0.45:0.45;ey.rotation.y=z>0?0.35:-0.35;
+      add(new THREE.SphereGeometry(0.4,8,6),hi,4.75,1.3,z*0.92,1,1,1,H)}
+    add(new THREE.BoxGeometry(0.3,0.25,1.4),new THREE.MeshBasicMaterial({color:'#2a5a1a'}),4.2,-2.6,0,1,1,1,H);
+    for(const z of [-1.6,1.6]){const an=add(new THREE.CylinderGeometry(0.22,0.3,4.5,6),skin,0,6.2,z*1.1,1,1,1,H);an.rotation.x=z*0.22;add(new THREE.SphereGeometry(0.8,10,8),new THREE.MeshBasicMaterial({color:'#e6ff4a'}),0,8.4,z*1.4,1,1,1,H)}
+    // resting arm
+    const ar=new THREE.Group();ar.position.set(0,13.4,-3);ar.rotation.x=0.18;A.add(ar);add(new THREE.CylinderGeometry(0.6,0.55,6.5,8),skin,0,-3.2,0,1,1,1,ar);add(new THREE.SphereGeometry(0.9,8,6),skin,0,-6.7,0,1,1,1,ar);
+    // waving arm: shoulder raises the upper arm, the forearm swings side to side, three long fingers
+    const sh=new THREE.Group();sh.position.set(0,13.4,3);sh.rotation.x=-2.25;A.add(sh);add(new THREE.CylinderGeometry(0.6,0.55,4.2,8),skin,0,2.1,0,1,1,1,sh);
+    const el=new THREE.Group();el.position.y=4.2;sh.add(el);add(new THREE.SphereGeometry(0.62,8,6),skin,0,0,0,1,1,1,el);add(new THREE.CylinderGeometry(0.55,0.5,4,8),skin,0,2,0,1,1,1,el);
+    const hand=new THREE.Group();hand.position.y=4.2;el.add(hand);add(new THREE.SphereGeometry(1,10,8),skin,0,0.3,0,1,0.8,0.5,hand);
+    for(const k of [-1,0,1]){const f=add(new THREE.CylinderGeometry(0.22,0.18,2.4,6),skin,0,1.6,k*0.55,1,1,1,hand);f.rotation.x=k*0.3}
+    A.userData.wave={sh,el,head:H};A.scale.setScalar(1.7);Wd.add(A);
+    R3.egg={lamps,smoke,arm:A.userData.wave,x:e.fx,y:e.fy,h:hy};
 }
   else R3.egg=null;
   if(T.reg==='forest'&&T.lake&&T.lake[2]>0){const lk=new THREE.Mesh(new THREE.CircleGeometry(T.lake[2]+40,40),new THREE.MeshStandardMaterial({color:'#2f78a8',roughness:0.15,metalness:0.2}));lk.rotation.x=-Math.PI/2;lk.position.set(T.lake[0],1.5,T.lake[1]);Wd.add(lk);R3.water=lk;clear.push([T.lake[0],T.lake[1],T.lake[2]+60])}
@@ -1491,7 +1528,7 @@ function syncCar(key,o,dt,label){
   m.position.set(o.x,0,o.y);m.rotation.y=-(o.a+(o.spinA||0));
   const sp=o.vf||0;for(const w of m.userData.wheels)w.rotation.z=-(o.wheel||0);
   for(const f of m.userData.front)f.rotation.y=-(o.steer||0)*0.45;
-  m.userData.body.rotation.x=clamp(-(o.vl||0)/2500,-0.06,0.06);ufoAnim(m);
+  m.userData.body.rotation.x=m.userData.ufo?(m.userData.bank=(m.userData.bank||0)+(clamp(o.steer||0,-1,1)*0.2*Math.min(1,Math.abs(o.vf||0)/220)-(m.userData.bank||0))*Math.min(1,dt*6)):clamp(-(o.vl||0)/2500,-0.06,0.06);ufoAnim(m);
   const fx=o.fx;m.userData.flame.visible=!!(fx&2);if(fx&2)m.userData.flame.scale.set(0.8+Math.random()*0.5,1,1);
   m.userData.shield.visible=!!(fx&1);
   // particles
@@ -1504,7 +1541,7 @@ function syncCar(key,o,dt,label){
 function exFlicker(G,on){const f=G.userData.exFl;if(!f)return;const k=on?1:0.45;f.children.forEach(x=>{x.scale.set(1,k*(0.7+Math.random()*0.6),1)})}
 function render3D(dt){
   R3.frame=(R3.frame||0)+1;const T=S.T,m=S.me,now=performance.now()/1000;
-  if(R3.egg){const g=R3.egg,ph=Math.floor(now*6);g.lamps.forEach((l,k)=>l.color.set((k+ph)%3===0?'#7dff4a':'#1d4a14'));g.arm.rotation.x=-2.3+Math.sin(now*7)*0.5;
+  if(R3.egg){const g=R3.egg,ph=Math.floor(now*6);g.lamps.forEach((l,k)=>l.color.set((k+ph)%3===0?'#7dff4a':'#1d4a14'));g.arm.el.rotation.x=Math.sin(now*7)*0.55;g.arm.sh.rotation.x=-2.25+Math.sin(now*3.5)*0.08;g.arm.head.rotation.z=Math.sin(now*1.3)*0.08;g.arm.head.rotation.x=Math.sin(now*7)*0.04;
     g.smoke.forEach((s,k)=>{const t=(now*0.35+k/g.smoke.length)%1;s.position.set(g.x+Math.sin(k*2.1+now*0.3)*12*t,g.h+8+t*110,g.y+Math.cos(k*1.7)*10*t);s.scale.setScalar(0.6+t*2.4);s.material.opacity=0.4*(1-t)})}
   for(const c of S.cars)syncCar(c,Object.assign({},c,{fx:fxOf(c)}),dt,S.mode==='demo'||c===S.me?null:c.name);
   for(const r of S.rem.values())syncCar('r:'+r.id,Object.assign({},r,{spinA:r.fx&4?now*13:0,off:false}),dt,r.name);
@@ -1849,7 +1886,20 @@ function unlShow(){
   setTimeout(()=>{if(cur!=='unl')return;SR.rev=1.4;sfx('ignite')},700);setTimeout(()=>{if(cur==='unl')sfx('fanfare')},1150);
 }
 function unlDone(use){store.set(UNL.key,1);if(use){prof.d=sanD(Object.assign({},prof.d,UNL.p.d));saveProf();toast(UNL.p.name+' ausgewählt')}show('menu')}
-$('uok').onclick=()=>unlDone(false);$('uuse').onclick=()=>unlDone(true);
+$('uok').onclick=()=>unlDone(false);
+// fullscreen: real fullscreen where the browser allows it (desktop, Android, iPad); on iPhone, explain the home-screen web app
+const FS={el:document.documentElement,
+  on:()=>!!(document.fullscreenElement||document.webkitFullscreenElement),
+  can:()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),
+  app:()=>navigator.standalone===true||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches};
+function fsLabel(){const on=FS.on();document.querySelectorAll('.fsb').forEach(b=>{b.style.display=FS.app()?'none':'';b.title=b.ariaLabel=on?'Vollbild beenden':'Vollbild';if(b.classList.contains('fsl'))b.textContent=on?'⛶ Vollbild beenden':'⛶ Vollbild'})}
+function fsToggle(){
+  if(FS.on()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(FS.can()){const r=FS.el.requestFullscreen?FS.el.requestFullscreen({navigationUI:'hide'}):FS.el.webkitRequestFullscreen&&FS.el.webkitRequestFullscreen();
+    if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>$('fshint').classList.add('on'));return}
+  $('fshint').classList.add('on')}
+document.querySelectorAll('.fsb').forEach(b=>b.onclick=fsToggle);$('fshok').onclick=()=>$('fshint').classList.remove('on');
+document.addEventListener('fullscreenchange',()=>{fsLabel();resize()});document.addEventListener('webkitfullscreenchange',()=>{fsLabel();resize()});fsLabel();$('uuse').onclick=()=>unlDone(true);
 // start screen: car with your name, then fire up the engine
 $('bengine').onclick=()=>{if($('s-start').classList.contains('go'))return;audioInit();sfx('ignite');SR.rev=1.7;$('s-start').classList.add('go');
   setTimeout(()=>{$('s-start').classList.remove('go');show(afterStart)},1700)};
