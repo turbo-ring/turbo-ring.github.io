@@ -55,6 +55,10 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts button{background:#eef0f3;color:var(--ink);min-height:44px;padding:8px 14px;font-size:15px}
 .opts button.sel{background:var(--ink);color:#fff}
+#gprev{position:absolute;left:10px;right:10px;bottom:10px;display:none;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:rgba(10,10,14,.82);color:#fff;border-radius:12px;padding:8px 12px;z-index:2}
+#gprev.on{display:grid}#gprev b{font-size:16px}#gprev span{grid-column:1;font-size:13px;color:#c9ccd3}#gprev button{grid-row:1/3;grid-column:2;min-height:38px;padding:6px 12px;font-size:14px}
+.cls{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font:400 18px "Russo One",Impact,sans-serif}.cls i{font-style:normal;font:800 11px Barlow,sans-serif;background:linear-gradient(90deg,#ff3ec8,#22e3ff);color:#101114;border-radius:6px;padding:2px 6px}
+.opts button.lk{opacity:.75;border:2px dashed #9aa0aa}
 .pre{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:#f3f4f6;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .pre b{font-size:17px}.pre span{grid-column:1;font-size:14px;color:#555}.pre button{grid-row:1/3;grid-column:2;min-height:40px;padding:6px 14px}
 .pre.lock{opacity:.7}.opts button:disabled{opacity:.5}
@@ -213,7 +217,7 @@ tr.me td{background:#fff6cc}
   <div class="card">
     <div class="col" style="align-content:start">
       <h2>Garage</h2>
-      <div class="slot" data-slot="gar"></div>
+      <div class="slot" data-slot="gar"><div id="gprev"><b id="gpt"></b><span id="gpc"></span><button type="button" id="gpback">Zurück zu meinem Auto</button></div></div>
       <p class="note" style="margin:0">Zum Drehen ins Bild ziehen.</p>
     </div>
     <div class="col" style="align-content:start">
@@ -318,14 +322,14 @@ const DEF={b:0,c:0,f:1,l:1,c2:17,r:0,rc:0,sp:1,hs:0,lo:1,t:1,g:0,h:0,n:7,rf:0};
 function sanD(d){d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};const o={};for(const k of Object.keys(LIM))o[k]=clamp(Math.round(num(d[k],DEF[k])),0,LIM[k]);return o}
 function randD(r=Math.random){const o={};for(const k of Object.keys(LIM))o[k]=Math.floor(r()*(LIM[k]+1));o.g=r()<.5?0:o.g;o.f%=4;if(o.b===6)o.b=0;o.rf=r()<.12?1:0;o.n=1+Math.floor(r()*99);if(o.c2===o.c)o.c2=(o.c+9)%24;return o}
 const PRESETS=[
- {name:'Neon-Racer',desc:'Abgerundete Karosserie, Neon-Kanten in Pink und Türkis, Auspuff mit blauen Flammen.',neon:1,d:{b:6,c:21,f:1,l:5,c2:12,r:2,rc:1,sp:3,hs:0,lo:2,t:2,g:1,h:1,rf:0}},
- {name:'Polizeiauto',desc:'Blau-weiß mit blinkendem Blaulicht auf dem Dach.',d:{b:2,c:8,f:1,l:6,c2:17,r:0,rc:0,sp:0,hs:0,lo:0,t:1,g:0,h:1,rf:1,n:0}},
- {name:'Monstertruck',desc:'Riesige Reifen, hohe Federung und Flammen.',d:{b:5,c:21,f:0,l:7,c2:1,r:2,rc:0,sp:0,hs:1,lo:0,t:2,g:0,h:2,rf:0}},
- {name:'Gold-Edition',desc:'Komplett golden. Wird mit deinem ersten Sieg freigeschaltet.',gold:1,d:{b:0,c:15,f:4,l:1,c2:15,r:1,rc:2,sp:3,hs:1,lo:2,t:2,g:0,h:2,rf:0,n:1}}
+ {cls:'Custom Cars',name:'Neon-Racer',desc:'Abgerundete Karosserie, Neon-Kanten in Pink und Türkis, Auspuff mit blauen Flammen.',neon:1,d:{b:6,c:21,f:1,l:5,c2:12,r:2,rc:1,sp:3,hs:0,lo:2,t:2,g:1,h:1,rf:0}},
+ {cls:'Spezialdesigns',name:'Polizeiauto',desc:'Blau-weiß mit blinkendem Blaulicht auf dem Dach.',d:{b:2,c:8,f:1,l:6,c2:17,r:0,rc:0,sp:0,hs:0,lo:0,t:1,g:0,h:1,rf:1,n:0}},
+ {cls:'Spezialdesigns',name:'Monstertruck',desc:'Riesige Reifen, hohe Federung und Flammen.',d:{b:5,c:21,f:0,l:7,c2:1,r:2,rc:0,sp:0,hs:1,lo:0,t:2,g:0,h:2,rf:0}},
+ {cls:'Spezialdesigns',name:'Gold-Edition',desc:'Komplett golden. Wird mit deinem ersten Sieg freigeschaltet.',gold:1,d:{b:0,c:15,f:4,l:1,c2:15,r:1,rc:2,sp:3,hs:1,lo:2,t:2,g:0,h:2,rf:0,n:1}}
 ];
 const GAR=[
  {tab:'Fertige Designs',presets:1},
- {tab:'Karosserie',items:[{k:'b',label:'Fahrzeugtyp',opts:BODY}]},
+ {tab:'Karosserie',items:[{k:'b',label:'Fahrzeugtyp',opts:BODY,only:[0,1,2,3,4,5]},{k:'b',label:'Custom Cars',opts:BODY,only:[6],note:'Besondere Einzelstücke, die du dir erst freifahren musst.'}]},
  {tab:'Lack',items:[{k:'c',label:'Lackfarbe',sw:PAINT},{k:'f',label:'Lackierung',opts:FIN}]},
  {tab:'Folierung',items:[{k:'l',label:'Design',opts:LIV},{k:'c2',label:'Designfarbe',sw:PAINT},{k:'n',label:'Startnummer (0 = keine)',num:1}]},
  {tab:'Felgen',items:[{k:'r',label:'Felgen',opts:RIMS},{k:'rc',label:'Felgenfarbe',sw:RIMC}]},
@@ -1555,18 +1559,24 @@ function garage(){
   const tb=$('gtabs');tb.textContent='';
   GAR.forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.textContent=g.tab;b.className=i===gTab?'sel':'';b.onclick=()=>{gTab=i;garage()};tb.append(b)});
   const body=$('gbody');body.textContent='';
+  endPreview();
   if(GAR[gTab].presets){
-    for(const pr of PRESETS){const locked=pr.gold&&!prof.wins||pr.neon&&!prof.neon;const card=document.createElement('div');card.className='pre'+(locked?' lock':'');
-      const h=document.createElement('b');h.textContent=(locked?'🔒 ':'')+pr.name;const p=document.createElement('span');p.textContent=locked?(pr.neon?'Fahre auf irgendeiner Strecke 3 Runden in unter 55 Sekunden, dann gehört er dir.':'Gewinne ein Rennen auf Platz 1, dann gehört sie dir.'):pr.desc;
-      const b=document.createElement('button');b.type='button';b.textContent=locked?'Gesperrt':'Übernehmen';b.disabled=locked;if(!locked)b.className='pri';
-      b.onclick=()=>{prof.d=sanD(Object.assign({},prof.d,pr.d));saveProf();showroomSet([{d:prof.d,name:prof.name||'Du',me:true}]);toast(pr.name+' übernommen')};
-      card.append(h,p,b);body.append(card)}
-    const n=document.createElement('p');n.className='note';n.style.margin='4px 0 0';n.textContent='Danach kannst du jedes Design in den anderen Reitern weiter anpassen.';body.append(n);return}
+    for(const cls of ['Custom Cars','Spezialdesigns']){const ch=document.createElement('div');ch.className='cls';ch.textContent=cls;if(cls==='Custom Cars'){const t=document.createElement('i');t.textContent='EXKLUSIV';ch.append(t)}body.append(ch);
+    for(const pr of PRESETS.filter(x=>x.cls===cls)){const locked=presetLocked(pr);const card=document.createElement('div');card.className='pre'+(locked?' lock':'');
+      const h=document.createElement('b');h.textContent=(locked?'🔒 ':'')+pr.name;const p=document.createElement('span');p.textContent=locked?lockText(pr):pr.desc;
+      const b=document.createElement('button');b.type='button';
+      if(locked){b.textContent='Ansehen';b.className='ghost';b.onclick=()=>preview(sanD(Object.assign({},prof.d,pr.d)),pr.name,lockText(pr))}
+      else{b.textContent='Übernehmen';b.className='pri';b.onclick=()=>{prof.d=sanD(Object.assign({},prof.d,pr.d));saveProf();showroomSet([{d:prof.d,name:prof.name||'Du',me:true}]);toast(pr.name+' übernommen')}}
+      card.append(h,p,b);body.append(card)}}
+    const n=document.createElement('p');n.className='note';n.style.margin='4px 0 0';n.textContent='Gesperrte Autos kannst du dir mit "Ansehen" schon vorher von allen Seiten anschauen.';body.append(n);return}
   const set=(k,v)=>{prof.d=sanD(Object.assign({},prof.d,{[k]:v}));saveProf();showroomSet([{d:prof.d,name:prof.name||'Du',me:true}]);garage()};
   for(const it of GAR[gTab].items){
-    const h=document.createElement('b');h.textContent=it.label;body.append(h);
+    const h=document.createElement(it.only&&it.only[0]===6?'div':'b');if(it.only&&it.only[0]===6){h.className='cls';h.textContent=it.label;const t=document.createElement('i');t.textContent='EXKLUSIV';h.append(t)}else h.textContent=it.label;body.append(h);
+    if(it.note){const n=document.createElement('p');n.className='note';n.style.margin='0 0 6px';n.textContent=it.note;body.append(n)}
     const box=document.createElement('div');box.className='opts';
-    if(it.opts)it.opts.forEach((n,i)=>{const b=document.createElement('button');b.type='button';const lk=it.k==='f'&&i===4&&!prof.wins||it.k==='b'&&i===6&&!prof.neon;b.textContent=(lk?'🔒 ':'')+n;b.disabled=lk;if(lk)b.title=it.k==='b'?'Wird mit einer Zeit unter 55 Sekunden freigeschaltet':'Wird mit deinem ersten Sieg freigeschaltet';b.className=i===prof.d[it.k]?'sel':'';b.onclick=()=>set(it.k,i);box.append(b)});
+    if(it.opts)it.opts.forEach((n,i)=>{if(it.only&&!it.only.includes(i))return;const b=document.createElement('button');b.type='button';const pr=it.k==='f'&&i===4?PRESETS.find(x=>x.gold):it.k==='b'&&i===6?PRESETS.find(x=>x.neon):null,lk=pr&&presetLocked(pr);
+      b.textContent=(lk?'🔒 ':'')+n;b.className=(i===prof.d[it.k]?'sel':'')+(lk?' lk':'');
+      b.onclick=lk?()=>preview(sanD(Object.assign({},prof.d,it.k==='b'?pr.d:{f:4})),n,lockText(pr)):()=>set(it.k,i);box.append(b)});
     if(it.sw)it.sw.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='sw'+(i===prof.d[it.k]?' sel':'');b.style.background=it.k==='g'&&i===0?'repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)':c[1];b.title=c[0];b.setAttribute('aria-label',c[0]);b.onclick=()=>set(it.k,i);box.append(b)});
     if(it.num){box.className='num';const m=document.createElement('button');m.type='button';m.textContent='−';const inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=99;inp.value=prof.d.n;const p=document.createElement('button');p.type='button';p.textContent='+';
       m.onclick=()=>set('n',(prof.d.n+99)%100);p.onclick=()=>set('n',(prof.d.n+1)%100);inp.onchange=()=>set('n',clamp(parseInt(inp.value,10)||0,0,99));box.append(m,inp,p)}
@@ -1574,6 +1584,11 @@ function garage(){
     if(it.sw){const n=document.createElement('p');n.className='note';n.style.margin='4px 0 0';n.textContent='Gewählt: '+it.sw[prof.d[it.k]][0];body.append(n)}
   }
 }
+function presetLocked(pr){return pr.gold&&!prof.wins||pr.neon&&!prof.neon}
+function lockText(pr){return pr.neon?'Gesperrt: Fahre auf irgendeiner Strecke 3 Runden in unter 55 Sekunden.':'Gesperrt: Gewinne ein Rennen auf Platz 1.'}
+function preview(d,title,cond){showroomSet([{d,name:'',me:false}]);SR.rot=0.6;$('gpt').textContent='🔒 Vorschau: '+title;$('gpc').textContent=cond;$('gprev').classList.add('on')}
+function endPreview(){if(!$('gprev').classList.contains('on'))return;$('gprev').classList.remove('on');showroomSet([{d:prof.d,name:prof.name||'Du',me:true}])}
+$('gpback').onclick=endPreview;
 function openGarage(back){garBack=back;saveName();garage();show('gar')}
 $('bgar').onclick=()=>openGarage('menu');
 $('brand').onclick=()=>{prof.d=sanD(randD());saveProf();showroomSet([{d:prof.d,name:prof.name||'Du',me:true}]);garage()};
