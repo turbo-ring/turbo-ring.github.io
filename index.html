@@ -1991,7 +1991,7 @@ function renderRes(){
   st.forEach((x,i)=>{const tr=document.createElement('tr');if(x.me)tr.className='me';
     [String(i+1),x.name+(x.me?' (du)':''),x.fin?fmt(x.fin):'fährt noch …'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tb.append(tr)});
   const p=st.findIndex(x=>x.me)+1;$('rt').textContent=p===1?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
-  if(S.story){const R=storyResult(),o=S.story;S.storyRes=R;$('rt').textContent=o.kind==='chase'?(o.busted?'Gefasst!':'Entkommen!'):o.kind==='trial'?(R.ok?'Rocco geschlagen!':'Zu langsam'):o.kind==='r3'?'Platz '+p+' im R3-Feld':R.ok?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
+  if(S.story){const R=storyResult(),o=S.story;S.storyRes=R;if(o.kind==='chase')tb.textContent='';$('rt').textContent=o.kind==='chase'?(o.busted?'Gefasst!':'Entkommen!'):o.kind==='trial'?(R.ok?'Rocco geschlagen!':'Zu langsam'):o.kind==='r3'?'Platz '+p+' im R3-Feld':R.ok?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
     $('rnote').textContent=(R.ok?'Geschafft':'Nicht geschafft')+(R.stars&&R.ok?' · '+'★'.repeat(R.stars)+'☆'.repeat(3-R.stars):'')+' · Deine beste Runde: '+fmt(S.me.best);
     const bx=$('rbtn');if(bx.dataset.k==='story'+R.ok)return;bx.dataset.k='story'+R.ok;bx.textContent='';radioClear();
     const mk=(t,f,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=()=>{bx.dataset.k='';f()};bx.append(b)};
@@ -2140,7 +2140,7 @@ function chaseTick(dt){const T=S.T,ch=S.chase,m=S.me;if(!ch)return;
   const g=inGarage(T,m.x,m.y);
   if(g&&!seen&&ch.lost&&!m.fin){ch.escaped=1;m.fin=S.clock;S.resAt=S.clock+1.2;toast('Versteckt!');sfx('fanfare')}
   else if(g&&!ch.lost&&S.clock>(ch.warnT||0)){ch.warnT=S.clock+3;toast('Sie sehen dich noch!')}
-  if(ch.heat>=3&&!m.fin){S.story.busted=1;m.fin=-1;S.resAt=S.clock+1.4;toast('Gefasst!');sfx('hit')}}
+  if(ch.heat>=3&&!m.fin){S.story.busted=1;m.fin=S.clock;S.resAt=S.clock+1.4;toast('Gefasst!');sfx('hit')}}
 // minimap for the open city
 function gridMini(g,w,h){const T=S.T,G=T.grid,pad=6*dpr,ext=G.ext+G.w,sc=Math.min(w,h-2*pad)/ext*0.98,ox=(w-ext*sc)/2+G.w/2*sc,oy=(h-ext*sc)/2+G.w/2*sc,X=x=>ox+(x-G.ox)*sc,Y=y=>oy+(y-G.oy)*sc;
   g.fillStyle='rgba(10,12,20,.75)';g.fillRect(X(-G.w/2),Y(-G.w/2),ext*sc,ext*sc);
