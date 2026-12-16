@@ -318,7 +318,7 @@ const DEF={b:0,c:0,f:1,l:1,c2:17,r:0,rc:0,sp:1,hs:0,lo:1,t:1,g:0,h:0,n:7,rf:0};
 function sanD(d){d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};const o={};for(const k of Object.keys(LIM))o[k]=clamp(Math.round(num(d[k],DEF[k])),0,LIM[k]);return o}
 function randD(r=Math.random){const o={};for(const k of Object.keys(LIM))o[k]=Math.floor(r()*(LIM[k]+1));o.g=r()<.5?0:o.g;o.f%=4;if(o.b===6)o.b=0;o.rf=r()<.12?1:0;o.n=1+Math.floor(r()*99);if(o.c2===o.c)o.c2=(o.c+9)%24;return o}
 const PRESETS=[
- {name:'Neon-Racer',desc:'Abgerundete Karosserie, Neon-Kanten in Pink und Türkis, Auspuff mit blauen Flammen.',neon:1,d:{b:6,c:21,f:1,l:5,c2:12,r:2,rc:1,sp:1,hs:0,lo:2,t:2,g:1,h:1,rf:0}},
+ {name:'Neon-Racer',desc:'Abgerundete Karosserie, Neon-Kanten in Pink und Türkis, Auspuff mit blauen Flammen.',neon:1,d:{b:6,c:21,f:1,l:5,c2:12,r:2,rc:1,sp:3,hs:0,lo:2,t:2,g:1,h:1,rf:0}},
  {name:'Polizeiauto',desc:'Blau-weiß mit blinkendem Blaulicht auf dem Dach.',d:{b:2,c:8,f:1,l:6,c2:17,r:0,rc:0,sp:0,hs:0,lo:0,t:1,g:0,h:1,rf:1,n:0}},
  {name:'Monstertruck',desc:'Riesige Reifen, hohe Federung und Flammen.',d:{b:5,c:21,f:0,l:7,c2:1,r:2,rc:0,sp:0,hs:1,lo:0,t:2,g:0,h:2,rf:0}},
  {name:'Gold-Edition',desc:'Komplett golden. Wird mit deinem ersten Sieg freigeschaltet.',gold:1,d:{b:0,c:15,f:4,l:1,c2:15,r:1,rc:2,sp:3,hs:1,lo:2,t:2,g:0,h:2,rf:0,n:1}}
@@ -1225,27 +1225,34 @@ function car3D(d,env){
     return R3.livTex[key]=t};
   const sidePlanes=(kind,L,W,y,hgt,x)=>{const m=new THREE.MeshBasicMaterial({map:sideTex(kind),transparent:kind!=='pol'});for(const sd of [-1,1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(L,hgt),m);pl.position.set(x,y,sd*(W/2+0.25));pl.rotation.y=sd>0?0:Math.PI;if(kind!=='pol'&&sd>0)pl.scale.x=-1;body.add(pl)}};
   if(d.b===6){
-    // neon racer: rounded, low body with a bubble canopy and glowing outlines
-    wr=5;ww=4.5;len=48;wid=22;const L=48,W=22,y0=ride+1.2,H=5.5;
-    const outline=(sx,sz)=>{const sh=new THREE.Shape(),hl=L/2*sx,rw=W/2*sz,fw=W/2*0.72*sz;
-      sh.moveTo(-hl+5,-rw);sh.lineTo(hl-9,-fw);sh.quadraticCurveTo(hl,-fw*0.75,hl,0);sh.quadraticCurveTo(hl,fw*0.75,hl-9,fw);sh.lineTo(-hl+5,rw);sh.quadraticCurveTo(-hl,rw,-hl,rw-5);sh.lineTo(-hl,-rw+5);sh.quadraticCurveTo(-hl,-rw,-hl+5,-rw);return sh};
-    const ext=(sh,h,bev,m,y)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelSegments:4,curveSegments:14});g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.position.y=y;body.add(o);return o};
-    ext(outline(0.94,0.88),H,1.6,mP,y0+1.6);
-    const cab=new THREE.Shape();{const cl=11,cw=7.6;cab.moveTo(-cl,-cw+3);cab.quadraticCurveTo(-cl,-cw,-cl+4,-cw);cab.lineTo(cl-6,-cw+1);cab.quadraticCurveTo(cl+2,0,cl-6,cw-1);cab.lineTo(-cl+4,cw);cab.quadraticCurveTo(-cl,cw,-cl,cw-3);cab.closePath()}
-    const cb=ext(cab,2.4,2.6,mG,y0+H+3.2);cb.position.x=-3;
-    const ring=(sx,sz,col,y)=>{const sh=outline(sx*1.012,sz*1.03);sh.holes.push(outline(sx*0.985,sz*0.955));ext(sh,0.7,0,new THREE.MeshBasicMaterial({color:col}),y)};
-    if(d.l===5){const c1=PAINT[d.c2][1],c2=c1==='#12b5b0'?'#ff3ec8':'#22e3ff';ring(0.98,0.95,c1,y0+H+3.1);ring(0.98,0.95,c2,y0+0.9)}
-    else if(d.l>0&&d.l<5)box(L-6,0.4,d.l===2?7:4,m2,0,y0+H+3.4,0);
-    box(0.8,1.2,10,mL,L/2+0.2,y0+4,0);box(0.8,1.2,W-3,mT,-L/2-0.4,y0+4.4,0);
-    if(d.sp){const wing=new THREE.Shape();wing.moveTo(0,-(W/2-1));wing.lineTo(5,-(W/2-1));wing.lineTo(5,W/2-1);wing.lineTo(0,W/2-1);wing.closePath();const wg=ext(wing,0.6,0.6,d.l===4?m2:mD,y0+H+(d.sp===3?9:5.5));wg.position.x=-L/2+1;
-      for(const z of [-6,6])box(1.4,d.sp===3?6:2.5,1,mD,-L/2+4,y0+H+(d.sp===3?6:4.2),z)}
+    // neon racer: very low, wide coupé with a fastback roof, flared arches and a big wing
+    wr=5;ww=5;len=50;wid=26;const L=50,W=24,y0=ride+0.4,H=3,T=y0+H+2.6;
+    const outline=(sx,sz)=>{const sh=new THREE.Shape(),hl=L/2*sx,rw=W/2*sz,fw=W/2*0.8*sz;
+      sh.moveTo(-hl+5,-rw);sh.lineTo(hl-10,-fw);sh.quadraticCurveTo(hl,-fw*0.8,hl,0);sh.quadraticCurveTo(hl,fw*0.8,hl-10,fw);sh.lineTo(-hl+5,rw);sh.quadraticCurveTo(-hl,rw,-hl,rw-5);sh.lineTo(-hl,-rw+5);sh.quadraticCurveTo(-hl,-rw,-hl+5,-rw);return sh};
+    const ext=(sh,h,bev,m,y,flat)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelSegments:4,curveSegments:14});if(!flat)g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.position.y=y;body.add(o);return o};
+    ext(outline(0.94,0.9),H,1.3,mP,y0+1.3);
+    // fastback cabin from a side profile
+    const cab=new THREE.Shape();cab.moveTo(9,0);cab.lineTo(2.5,3.3);cab.quadraticCurveTo(-1.5,4.1,-6,3.8);cab.quadraticCurveTo(-14,2.8,-20,0.2);cab.closePath();
+    const cb=ext(cab,W-11,1.4,mG,T-1.1,true);cb.position.set(0,T-1.1,-(W-11)/2);
+    // flared arches, wider at the rear
+    const fg=new THREE.CylinderGeometry(6.3,6.3,5.4,16,1,true,-Math.PI/2,Math.PI);fg.rotateX(Math.PI/2);
+    for(const [x,z] of [[15,-11],[15,11],[-15,-11.8],[-15,11.8]]){const f=new THREE.Mesh(fg,mP);f.material.side=THREE.DoubleSide;f.position.set(x,wr+0.3,z);body.add(f)}
+    for(const z of [-4,4])box(5,0.25,2.6,mD,L/2-13,T+0.05,z);
+    const ring=(sx,sz,col,y)=>{const sh=outline(sx*1.012,sz*1.03);sh.holes.push(outline(sx*0.985,sz*0.955));ext(sh,0.6,0,new THREE.MeshBasicMaterial({color:col}),y)};
+    if(d.l===5){const c1=PAINT[d.c2][1],c2=c1==='#12b5b0'?'#ff3ec8':'#22e3ff';ring(0.98,0.95,c1,T-0.4);ring(0.98,0.95,c2,y0+0.7)}
+    else if(d.l>0&&d.l<5)box(L-6,0.4,d.l===2?7:4,m2,0,T+0.2,0);
+    box(0.8,1,11,mL,L/2+0.1,y0+3.2,0);box(0.8,1,W-2,mT,-L/2-0.3,y0+3.6,0);
+    if(d.sp){const hgt=d.sp===3?6.5:d.sp===2?3.5:1.6,wing=new THREE.Shape();wing.moveTo(0,0);wing.lineTo(6,0.6);wing.lineTo(6,1.4);wing.lineTo(0,0.8);wing.closePath();
+      const wg=ext(wing,W+1,0.3,d.l===4?m2:mD,0,true);wg.position.set(-L/2+0.5,T+hgt-0.4,-(W+1)/2);
+      if(hgt>2)for(const z of [-5,5]){box(1.2,hgt,1,mD,-L/2+3.5,T+hgt/2,z);box(4,0.8,1,mD,-L/2+3.5,T+hgt+0.6,z)}
+      for(const z of [-(W+1)/2,(W+1)/2])box(7,3.2,0.4,mD,-L/2+3.5,T+hgt+0.5,z)}
     // twin exhaust with blue flames
     const cm=new THREE.MeshStandardMaterial({color:'#d9dde3',metalness:1,roughness:0.15,envMap:env||null}),eg=new THREE.CylinderGeometry(1.3,1.3,5,12);eg.rotateZ(Math.PI/2);
-    const ex=new THREE.Group(),pipes=[];for(const z of [-4.5,4.5]){const pm=new THREE.Mesh(eg,cm);pm.position.set(-L/2-0.5,y0+1.6,z);body.add(pm);
-      const f=new THREE.Mesh(new THREE.ConeGeometry(1.2,6,10),new THREE.MeshBasicMaterial({color:'#3aa8ff',transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false}));f.rotation.z=Math.PI/2;f.position.set(-L/2-5.5,y0+1.6,z);ex.add(f);pipes.push([-L/2-4,y0+1.6,z])}
+    const ex=new THREE.Group(),pipes=[];for(const z of [-3,3]){const pm=new THREE.Mesh(eg,cm);pm.position.set(-L/2-0.4,y0+1.6,z);body.add(pm);
+      const f=new THREE.Mesh(new THREE.ConeGeometry(1.2,6,10),new THREE.MeshBasicMaterial({color:'#3aa8ff',transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false}));f.rotation.z=Math.PI/2;f.position.set(-L/2-5.4,y0+1.6,z);ex.add(f);pipes.push([-L/2-4,y0+1.6,z])}
     body.add(ex);G.userData.exh=pipes;G.userData.exFl=ex;
-    if(d.n>0){const nm=new THREE.MeshBasicMaterial({map:numberTex(d.n),transparent:true});for(const sd of [-1,1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),nm);b.position.set(4,y0+4.3,sd*(W/2*0.9+1.7));b.rotation.y=sd>0?0:Math.PI;body.add(b)}}
-    wheels=[[15,-10],[15,10],[-15,-10.5],[-15,10.5]];top=y0+H+8;rearX=-L/2-2;G.userData.eye=[-3,y0+H+6.2,-3.2];G.userData.roofY=y0+H+7.6;G.userData.roofX=-4;
+    if(d.n>0){const nm=new THREE.MeshBasicMaterial({map:numberTex(d.n),transparent:true});for(const sd of [-1,1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(4.6,4.6),nm);b.position.set(1,y0+3.1,sd*(W/2*0.9+1.4));b.rotation.y=sd>0?0:Math.PI;body.add(b)}}
+    wheels=[[15,-11],[15,11],[-15,-11.8],[-15,11.8]];top=T+(d.sp===3?8:5.5);rearX=-L/2-2;G.userData.eye=[-2,T+2.5,-3.4];G.userData.roofY=T+4;G.userData.roofX=-3;
   }else if(d.b===5){
     // monster truck: huge tyres, lifted body, roll bar and suspension
     wr=11;ww=8;len=46;wid=36;const base=2*wr-3+[0,-1,-2][d.lo],L=40,W=24,H=9;
