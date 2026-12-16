@@ -2158,15 +2158,55 @@ function gridCity3D(T,Wd,std){const G=T.grid,r=rng(77),h=G.w/2,B=G.p-G.w,q=prof.
   const wt=k=>{const t=texCanvas(64,128,(g,w,hh)=>{g.fillStyle='#14161d';g.fillRect(0,0,w,hh);const rr=rng(31+k),cs=['#ffe9a8','#bfe6ff','#ffffff','#7fd8ff'];for(let y2=4;y2<hh;y2+=8)for(let x2=3;x2<w;x2+=8)if(rr()<0.55){g.fillStyle=cs[Math.floor(rr()*4)];g.globalAlpha=0.5+rr()*0.5;g.fillRect(x2,y2,5,5)}g.globalAlpha=1});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,9);return new THREE.MeshBasicMaterial({map:t})};
   const mats=[wt(0),wt(1),wt(2)],tw=[[],[],[]],neon=[[],[],[]],walk=[],ads=[],lampP=[],lampH=[],pools=[],dash=[];
   const AT=[['NITRO COLA','#e3262b','#fff'],['TURBO ENERGY','#22e6ff','#101114'],['R1 LIVE','#101114','#ffd21f'],['NEON CITY','#ff2bd6','#fff'],['HYPERDRIVE','#1f6fe5','#fff'],['NACHTSCHICHT','#ffd21f','#101114'],['BANANEN-CUP','#18b35a','#fff'],['ULTRA TURBO','#8a2be2','#fff']].map(([t,bg,fg])=>new THREE.MeshBasicMaterial({map:texCanvas(256,128,(g,w,hh)=>{g.fillStyle=bg;g.fillRect(0,0,w,hh);g.fillStyle=fg;g.font='34px "Russo One",Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,hh/2);g.strokeStyle=fg;g.lineWidth=5;g.strokeRect(6,6,w-12,hh-12)})}));
-  const cx0=G.ox+G.ext/2,cy0=G.oy+G.ext/2;
+  const cx0=G.ox+G.ext/2,cy0=G.oy+G.ext/2,PARK=new Set(['5,5','8,9','3,7']),MARKET=new Map([['3,4','FRISCHMARKT'],['9,5','SUPERMARKT'],['6,2','MEGA MARKT'],['7,7','STADTMARKT']]),parks=[],markets=[];
   for(let i=0;i<G.n;i++)for(let j=0;j<G.n;j++){const x0=G.ox+i*G.p+h,y0=G.oy+j*G.p+h,mx=x0+B/2,my=y0+B/2;walk.push(M4(mx,1.2,my,B,2.4,B));
     for(const [lx,ly] of [[x0+6,y0+6],[x0+B-6,y0+6],[x0+6,y0+B-6],[x0+B-6,y0+B-6]]){lampP.push(M4(lx,28,ly,2,56,2));lampH.push(M4(lx,57,ly,9,3,9));if(q||((i+j)%2===0))pools.push(M4(lx,0.9,ly,170,1,170))}
     if(G.garAt[i+','+j])continue;
+    const kk=i+','+j;
+    if(PARK.has(kk)){parks.push([x0,y0]);continue}
+    if(MARKET.has(kk)){markets.push([x0,y0,MARKET.get(kk)]);continue}
     const centre=1-Math.min(1,Math.hypot(mx-cx0,my-cy0)/(G.ext*0.6));
     for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const lw=B/2-26,px=x0+14+a*(B/2)+lw/2,py=y0+14+b*(B/2)+lw/2,ht=70+r()*160+centre*280*r(),k=Math.floor(r()*3);
       tw[k].push(M4(px,ht/2,py,lw,ht,lw));neon[(k+i+j)%3].push(M4(px,ht+1.5,py,lw+2,3,lw+2));
       if(r()<0.45&&ht>110){const side=Math.floor(r()*4),f=[[0,-1],[0,1],[-1,0],[1,0]][side],ax=px+f[0]*(lw/2+1),ay=py+f[1]*(lw/2+1);ads.push([ax,ay,side,lw*0.85,Math.min(ht-30,40+r()*(ht-70))])}}}
   Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#4b4e57'),walk));
+  // curbs: a lighter edge around every sidewalk
+  {const cb=[];for(let i=0;i<G.n;i++)for(let j=0;j<G.n;j++){const x0=G.ox+i*G.p+h,y0=G.oy+j*G.p+h;cb.push(M4(x0+B/2,1.6,y0+1.5,B,3.2,3),M4(x0+B/2,1.6,y0+B-1.5,B,3.2,3),M4(x0+1.5,1.6,y0+B/2,3,3.2,B),M4(x0+B-1.5,1.6,y0+B/2,3,3.2,B))}
+    Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#9a9ea8'),cb))}
+  // city parks: lawn, paths, trees, benches, a fountain and a hedge
+  {const trunk=[],crown=[],bench=[],hedge=[],path=[];
+    for(const [x0,y0] of parks){const mx=x0+B/2,my=y0+B/2;
+      const lawn=new THREE.Mesh(new THREE.PlaneGeometry(B-16,B-16),new THREE.MeshBasicMaterial({color:'#2d5e2a'}));lawn.rotation.x=-Math.PI/2;lawn.position.set(mx,2.6,my);Wd.add(lawn);
+      path.push(M4(mx,2.8,my,B-20,0.4,24),M4(mx,2.8,my,24,0.4,B-20));
+      for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])hedge.push(M4(x0+8+a*(B-16),6,my,6,8,B-20),M4(mx,6,y0+8+b*(B-16),B-20,8,6));
+      for(let k=0;k<26;k++){let tx,ty;do{tx=x0+30+r()*(B-60);ty=y0+30+r()*(B-60)}while(Math.abs(tx-mx)<34||Math.abs(ty-my)<34);const sc=0.8+r()*0.6;trunk.push(M4(tx,2.6+10*sc,ty,4*sc,20*sc,4*sc));crown.push(M4(tx,2.6+34*sc,ty,26*sc,26*sc,26*sc,r()*6))}
+      for(const [dx,dy,ro] of [[40,16,0],[-40,16,0],[40,-16,0],[-40,-16,0]])bench.push(M4(mx+dx,5,my+dy,18,3,5,ro));
+      const fo=new THREE.Mesh(new THREE.CylinderGeometry(26,28,6,20),std('#b8bcc4'));fo.position.set(mx,5,my);Wd.add(fo);
+      const wa=new THREE.Mesh(new THREE.CircleGeometry(23,20),new THREE.MeshBasicMaterial({color:'#4fb3ff'}));wa.rotation.x=-Math.PI/2;wa.position.set(mx,8.2,my);Wd.add(wa);
+      for(const [dx,dy] of [[-90,-90],[90,-90],[-90,90],[90,90],[0,-160],[0,160]]){lampP.push(M4(mx+dx,16,my+dy,2,32,2));lampH.push(M4(mx+dx,33,my+dy,7,3,7));pools.push(M4(mx+dx,3,my+dy,130,1,130))}
+      const jet=new THREE.Mesh(new THREE.CylinderGeometry(1.5,3,18,8),new THREE.MeshBasicMaterial({color:'#bfe8ff',transparent:true,opacity:0.8}));jet.position.set(mx,17,my);Wd.add(jet)}
+    if(parks.length){Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#5a3b22'),trunk));Wd.add(inst(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:'#3a9a3e',emissive:'#163d18'}),crown));Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#7a5230'),bench));
+      Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#24582a'),hedge));Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#bda77e'),path))}}
+  // supermarkets: low hall, glass front with a lit sign, car park in front
+  for(const [x0,y0,name] of markets){const mx=x0+B/2,hd=B*0.42,by=y0+B-14-hd/2;
+    const hall=new THREE.Mesh(new THREE.BoxGeometry(B-40,44,hd),std('#d9dce2'));hall.position.set(mx,22+2.4,by);Wd.add(hall);
+    const glass=new THREE.Mesh(new THREE.PlaneGeometry(B-80,26),new THREE.MeshBasicMaterial({color:'#cfefff'}));glass.position.set(mx,18,by-hd/2-0.6);glass.rotation.y=Math.PI;Wd.add(glass);
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(220,36),new THREE.MeshBasicMaterial({map:texCanvas(512,84,(g,w,hh)=>{g.fillStyle='#e3262b';g.fillRect(0,0,w,hh);g.fillStyle='#fff';g.font='54px "Russo One",Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(name,w/2,hh/2+3)})}));
+    sign.position.set(mx,58,by-hd/2-1);sign.rotation.y=Math.PI;Wd.add(sign);
+    const lot=new THREE.Mesh(new THREE.PlaneGeometry(B-30,B-hd-50),new THREE.MeshBasicMaterial({map:texCanvas(256,128,(g,w,hh)=>{g.fillStyle='#3a3d44';g.fillRect(0,0,w,hh);g.fillStyle='#e8e8e8';for(let k=0;k<10;k++){g.fillRect(8+k*25,4,2,44);g.fillRect(8+k*25,80,2,44)}}),color:'#9aa0aa'}));
+    lot.rotation.x=-Math.PI/2;lot.position.set(mx,2.6,y0+15+(B-hd-50)/2);Wd.add(lot);
+    for(let k=0;k<7;k++){if(r()<0.35)continue;const c=new THREE.Mesh(new THREE.BoxGeometry(18,11,32),new THREE.MeshLambertMaterial({color:['#d04040','#3f74d0','#e8eaee','#5a5d66','#e0b52a','#3fae5f'][k%6],emissive:'#222'}));c.position.set(x0+40+k*(B-80)/6,8,y0+42);Wd.add(c)}
+    for(const dx of [-B/3,0,B/3])pools.push(M4(mx+dx,3,y0+60,160,1,160))}
+  // zebra crossings on every street at every junction, and traffic lights showing red
+  {const zb=[],pole=[],box=[],red=[],off=[];
+    for(let k=0;k<=G.n;k++)for(let l=0;l<=G.n;l++){const X=G.ox+k*G.p,Y=G.oy+l*G.p;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(k+dx<0||k+dx>G.n||l+dy<0||l+dy>G.n)continue;const cx=X+dx*(h+16),cy=Y+dy*(h+16);
+        for(let t=-h+12;t<=h-12;t+=13)zb.push(dx?M4(cx,0.62,cy+t,18,0.2,7):M4(cx+t,0.62,cy,7,0.2,18))}
+      for(const [sx,sy] of [[1,1],[-1,-1]]){if(k+sx<0||k+sx>G.n||l+sy<0||l+sy>G.n)continue;const px=X+sx*(h+8),py=Y+sy*(h+30);
+        pole.push(M4(px,22,py,3,44,3));box.push(M4(px,50,py,9,24,9));red.push(M4(px-sx*4.7,57,py,1,7,7),M4(px,57,py-sy*4.7,7,7,1));off.push(M4(px-sx*4.7,49,py,1,6,6),M4(px,49,py-sy*4.7,6,6,1),M4(px-sx*4.7,41,py,1,6,6),M4(px,41,py-sy*4.7,6,6,1))}}
+    Wd.add(inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#eeeeee'}),zb));
+    Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#2a2c31'),pole));Wd.add(inst(new THREE.BoxGeometry(1,1,1),std('#15161a'),box));
+    Wd.add(inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#ff1a1a'}),red));Wd.add(inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#1b3a1b'}),off))}
   tw.forEach((a,k)=>Wd.add(inst(new THREE.BoxGeometry(1,1,1),mats[k],a)));
   ['#ff2bd6','#22e6ff','#ffd21f'].forEach((c,k)=>Wd.add(inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:c}),neon[k])));
   ads.forEach((a,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(a[3],a[3]*0.5),AT[k%AT.length]);m.position.set(a[0],a[4],a[1]);m.rotation.y=[Math.PI,0,-Math.PI/2,Math.PI/2][a[2]];Wd.add(m)});
