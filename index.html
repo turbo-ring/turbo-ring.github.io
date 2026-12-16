@@ -113,8 +113,28 @@ tr.me td{background:#fff6cc}
 .k{width:calc(78px*var(--ks));height:calc(78px*var(--ks));border-radius:18px;background:rgba(10,10,14,.6);border:3px solid rgba(255,255,255,.75);color:#fff;font:400 calc(30px*var(--ks)) "Russo One",sans-serif;display:grid;place-items:center;padding:0;touch-action:none;line-height:1}
 .k small{font:800 calc(11px*var(--ks)) Barlow,sans-serif;display:block;margin-top:-4px}
 .k.dn{background:var(--yel);color:var(--ink);border-color:var(--yel);transform:scale(.95)}
-#kup.dn{background:#2fd65a;border-color:#2fd65a}
-#kdown.dn{background:#ff4d3d;border-color:#ff4d3d}
+/* racing controls: carbon steering rocker, metal pedals */
+#padl{gap:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#padl .k{width:calc(92px*var(--ks));height:calc(86px*var(--ks));border:2px solid rgba(255,255,255,.22);
+ background:radial-gradient(circle at 50% 0,rgba(255,255,255,.16),transparent 65%),repeating-linear-gradient(45deg,#17191d 0 5px,#23262c 5px 10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -6px 0 rgba(0,0,0,.35)}
+#kleft{border-radius:calc(44px*var(--ks)) 10px 10px calc(44px*var(--ks));border-right-width:1px!important}
+#kright{border-radius:10px calc(44px*var(--ks)) calc(44px*var(--ks)) 10px;border-left-width:1px!important}
+#padl .k svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,138,0,.5))}
+#padl .k.dn{background:linear-gradient(#ffb020,#ff5a00);border-color:#ffd27a;transform:scale(.96);box-shadow:0 0 24px rgba(255,120,0,.8),inset 0 -4px 0 rgba(0,0,0,.2)}
+#padl .k.dn svg{stroke:#101114;filter:none}
+#padr{flex-direction:row;align-items:flex-end;gap:12px}
+.pedal{position:relative;border:2px solid #5d636b!important;border-radius:12px 12px 20px 20px!important;color:#15171b!important;overflow:hidden;
+ background:repeating-linear-gradient(180deg,transparent 0 calc(9px*var(--ks)),rgba(20,22,26,.75) calc(9px*var(--ks)) calc(14px*var(--ks))) 50% calc(14px*var(--ks))/76% calc(100% - 40px*var(--ks)) no-repeat,linear-gradient(160deg,#f1f3f6,#aab0b8 55%,#7d838b)!important;
+ box-shadow:0 7px 0 #2a2d33,0 10px 16px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.8)!important;transform-origin:50% 100%;transition:transform .06s}
+.pedal::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(7px*var(--ks))}
+.pedal b{position:absolute;left:0;right:0;bottom:calc(6px*var(--ks));font:800 calc(13px*var(--ks)) Barlow,sans-serif;letter-spacing:.08em;text-align:center}
+#kup{width:calc(80px*var(--ks))!important;height:calc(124px*var(--ks))!important}
+#kdown{width:calc(100px*var(--ks))!important;height:calc(92px*var(--ks))!important}
+#kup::before{background:#2fd65a}#kdown::before{background:#ff3b30}
+.pedal.dn{transform:perspective(260px) rotateX(16deg) translateY(4px);box-shadow:0 3px 0 #2a2d33,0 0 26px var(--glow)!important}
+#kup{--glow:rgba(47,214,90,.9)}#kdown{--glow:rgba(255,59,48,.9)}
+#kitem{border-radius:50%!important;background:radial-gradient(circle at 50% 30%,#2c2f36,#121317)!important;border:3px solid var(--yel)!important;box-shadow:0 0 0 4px rgba(0,0,0,.45),0 6px 14px rgba(0,0,0,.5)}
+#kitem.has{background:radial-gradient(circle at 50% 30%,#6a5512,#2a2306)!important;box-shadow:0 0 0 4px rgba(0,0,0,.45),0 0 26px rgba(255,210,31,.7)}
 #kitem{width:calc(96px*var(--ks));height:calc(96px*var(--ks));border-color:var(--yel);grid-template-rows:1fr auto;padding:6px 0}
 #kitem canvas{width:calc(52px*var(--ks));height:calc(52px*var(--ks));margin:auto}
 #kitem small{margin:0}
@@ -144,13 +164,13 @@ tr.me td{background:#fff6cc}
   <div id="cd"></div>
   <div id="toast"></div>
   <div class="pad" id="padl">
-    <button class="k" id="kleft" type="button" aria-label="Links lenken">◀</button>
-    <button class="k" id="kright" type="button" aria-label="Rechts lenken">▶</button>
+    <button class="k" id="kleft" type="button" aria-label="Links lenken"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 20 22 50l30 30M80 20 50 50l30 30"/></svg></button>
+    <button class="k" id="kright" type="button" aria-label="Rechts lenken"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M48 20l30 30-30 30M20 20l30 30-30 30"/></svg></button>
   </div>
   <div class="pad" id="padc"><button class="k" id="kitem" type="button" aria-label="Item benutzen"><canvas id="icv" width="96" height="96"></canvas><small id="iname">kein Item</small></button></div>
   <div class="pad" id="padr">
-    <button class="k" id="kup" type="button" aria-label="Gas geben"><span>▲<small>Gas</small></span></button>
-    <button class="k" id="kdown" type="button" aria-label="Bremsen"><span>▼<small>Bremse</small></span></button>
+    <button class="k pedal" id="kdown" type="button" aria-label="Bremsen"><b>BREMSE</b></button>
+    <button class="k pedal" id="kup" type="button" aria-label="Gas geben"><b>GAS</b></button>
   </div>
 </div>
 
