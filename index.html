@@ -1042,7 +1042,7 @@ function step(dt){
     physics(c,inp,dt,T);c.thr=inp.up?1:0;
   }
   wantItem=false;
-  for(const a of S.cars){for(const b of S.cars)if(a!==b&&!(a.bot&&a.bot.ghost)&&!(b.bot&&b.bot.ghost)&&!(S.r3&&((a.bot&&a.bot.lead)||(b.bot&&b.bot.lead))&&(a===S.me||b===S.me)))collide(a,b.x,b.y,0.5);for(const r of S.rem.values())collide(a,r.x,r.y,1)}
+  for(const a of S.cars){for(const b of S.cars)if(a!==b&&(a.lv|0)===(b.lv|0)&&!(a.bot&&a.bot.ghost)&&!(b.bot&&b.bot.ghost)&&!(S.r3&&((a.bot&&a.bot.lead)||(b.bot&&b.bot.lead))&&(a===S.me||b===S.me)))collide(a,b.x,b.y,0.5);for(const r of S.rem.values())collide(a,r.x,r.y,1)}
   if(S.resAt&&S.clock>=S.resAt){S.resAt=0;show('res');renderRes()}
   if(cur==='res'&&(resT+=dt)>0.3){resT=0;renderRes()}
   if(S.shake>0)S.shake-=dt;
@@ -1706,7 +1706,7 @@ function syncCar(key,o,dt,label){
   if(m&&m.userData.dk!==dk){R3.dyn.remove(m);m=null}
   if(!m){m=car3D(o.d,R3.env);m.userData.dk=dk;if(label){const s=labelSprite(label,false);s.position.y=m.userData.top+18;m.add(s)}R3.dyn.add(m);R3.carMeshes.set(key,m)}
   m.userData.seen=R3.frame;flashBar(m);if(m.userData.beam)m.userData.beam.visible=!!R3.night;
-  m.position.set(o.x,0,o.y);m.rotation.y=-(o.a+(o.spinA||0));
+  m.position.set(o.x,o.h||0,o.y);m.rotation.y=-(o.a+(o.spinA||0));m.rotation.z=o.pitch||0;
   const sp=o.vf||0;for(const w of m.userData.wheels)w.rotation.z=-(o.wheel||0);
   for(const f of m.userData.front)f.rotation.y=-(o.steer||0)*0.45;
   m.userData.body.rotation.x=m.userData.ufo?(m.userData.bank=(m.userData.bank||0)+(clamp(o.steer||0,-1,1)*0.2*Math.min(1,Math.abs(o.vf||0)/220)-(m.userData.bank||0))*Math.min(1,dt*6)):clamp(-(o.vl||0)/2500,-0.06,0.06);ufoAnim(m);
@@ -1746,11 +1746,11 @@ function render3D(dt){
   const md=R3.carMeshes.get(m);const top=md?md.userData.top:12;
   let pos,look;
   if(ego&&md){const e=md.userData.eye,rx=-fz,rz=fx,t=now,bob=Math.sin(t*22)*0.06*Math.min(1,sp/300)+(m.off?(Math.random()-.5)*0.9*Math.min(1,sp/200):0);
-    pos=new THREE.Vector3(m.x+fx*e[0]+rx*e[2],e[1]+bob,m.y+fz*e[0]+rz*e[2]);
+    pos=new THREE.Vector3(m.x+fx*e[0]+rx*e[2],e[1]+bob+(m.h||0),m.y+fz*e[0]+rz*e[2]);
     const yaw=m.steer*Math.min(1,sp/250)*0.12;const lx=Math.cos(a+yaw),lz=Math.sin(a+yaw);
-    look=new THREE.Vector3(pos.x+lx*300,e[1]-6,pos.z+lz*300);R3.cam.fov=72+sp*0.03+(m.boost>0?8:0)}
+    look=new THREE.Vector3(pos.x+lx*300,e[1]-6+(m.h||0)+Math.tan(m.pitch||0)*300,pos.z+lz*300);R3.cam.fov=72+sp*0.03+(m.boost>0?8:0)}
   else if(ego){pos=new THREE.Vector3(m.x,12,m.y);look=new THREE.Vector3(m.x+fx*300,6,m.y+fz*300)}
-  else{const ig=S.T.grid&&inGarage(S.T,m.x,m.y),back=S.mode==='demo'?110:ig?46:92,up=S.mode==='demo'?46:ig?24:36;pos=new THREE.Vector3(m.x-fx*back,up,m.y-fz*back);look=new THREE.Vector3(m.x+fx*50,10,m.y+fz*50);R3.cam.fov=60+sp*0.025}
+  else{const ig=S.T.grid&&inGarage(S.T,m.x,m.y),back=S.mode==='demo'?110:ig?46:92,up=S.mode==='demo'?46:ig?24:36;pos=new THREE.Vector3(m.x-fx*back,up+(m.h||0),m.y-fz*back);look=new THREE.Vector3(m.x+fx*50,10+(m.h||0),m.y+fz*50);R3.cam.fov=60+sp*0.025}
   if(S.cam.init||ego){R3.camPos.copy(pos);R3.camLook.copy(look);S.cam.init=false}else{R3.camPos.lerp(pos,Math.min(1,dt*7));R3.camLook.lerp(look,Math.min(1,dt*9))}
   R3.cam.position.copy(R3.camPos);if(S.shake>0)R3.cam.position.add(new THREE.Vector3((Math.random()-.5)*S.shake*12,(Math.random()-.5)*S.shake*8,(Math.random()-.5)*S.shake*12));
   R3.cam.lookAt(R3.camLook);
@@ -2077,21 +2077,34 @@ function gridFree(T,x,y){const G=T.grid,lx=x-G.ox,ly=y-G.oy,h=G.w/2;
   if(lx<-h+4||ly<-h+4||lx>G.ext+h-4||ly>G.ext+h-4)return false;
   const i=Math.floor(lx/G.p),j=Math.floor(ly/G.p),fx=lx-i*G.p,fy=ly-j*G.p;
   if(fx<h||fx>G.p-h||fy<h||fy>G.p-h)return true;
-  const g=G.garAt[i+','+j];if(!g)return false;const W=14;
-  if(fx>h+W&&fx<G.p-h-W&&fy>h+W&&fy<G.p-h-W)return true;
-  const mid=G.p/2,gw=62;
+  const g=G.garAt[i+','+j];if(!g)return false;const W=14,lv=GF.lv|0;
+  if(fx>h+W&&fx<G.p-h-W&&fy>h+W&&fy<G.p-h-W){const L=garUV(G,g,fx,fy),on=GF.ramp;
+    if(L.v<RAMP.v0)return true;
+    if(L.u<RAMP.ua)return lv===0||on;if(L.u>RAMP.ub)return lv===1||on;
+    return on||(lv===0?L.u<RAMP.ua+40:L.u>RAMP.ub-40)}
+  if(lv===1)return false;const mid=G.p/2,gw=62;
   if(g.sd==='s'&&fy>G.p-h-W&&Math.abs(fx-mid)<gw)return true;if(g.sd==='n'&&fy<h+W&&Math.abs(fx-mid)<gw)return true;
   if(g.sd==='e'&&fx>G.p-h-W&&Math.abs(fy-mid)<gw)return true;if(g.sd==='w'&&fx<h+W&&Math.abs(fy-mid)<gw)return true;
   return false}
-function inGarage(T,x,y){if(!T.grid)return null;for(const g of T.grid.gar)if(x>g.x0+16&&x<g.x1-16&&y>g.y0+16&&y<g.y1-16)return g;return null}
-function gridMove(c,ox,oy,T){if(gridFree(T,c.x,c.y))return;
+// two-storey parking garages: u runs from the entrance inwards, v across; ramp lane along one side wall
+const RAMP={v0:420,ua:130,ub:430,H:40};let GF={lv:0,ramp:false};
+function garUV(G,g,fx,fy){const h=G.w/2,e=G.p-h;return g.sd==='s'?{u:e-fy,v:fx-h}:g.sd==='n'?{u:fy-h,v:e-fx}:g.sd==='e'?{u:e-fx,v:fy-h}:{u:fx-h,v:e-fy}}
+function garXY(G,g,u,v){const h=G.w/2,e=G.p-h,bx=G.ox+g.i*G.p,by=G.oy+g.j*G.p;const[fx,fy]=g.sd==='s'?[v+h,e-u]:g.sd==='n'?[e-v,u+h]:g.sd==='e'?[e-u,v+h]:[u+h,e-v];return[bx+fx,by+fy]}
+function garDir(g){return{s:[0,-1],n:[0,1],e:[-1,0],w:[1,0]}[g.sd]}
+function onRamp(T,g,x,y){if(!g)return null;const G=T.grid,L=garUV(G,g,x-G.ox-g.i*G.p,y-G.oy-g.j*G.p);return L.v>=RAMP.v0&&L.u>=RAMP.ua&&L.u<=RAMP.ub?L:null}
+function garLevel(c,T){const g=inGarage(T,c.x,c.y,1);if(!g){c.lv=0;c.h=0;c.pitch=0;return}
+  const L=onRamp(T,g,c.x,c.y);if(L){const f=(L.u-RAMP.ua)/(RAMP.ub-RAMP.ua),d=garDir(g);c.h=RAMP.H*f;c.lv=f>0.5?1:0;c.pitch=Math.atan(RAMP.H/(RAMP.ub-RAMP.ua))*(Math.cos(c.a)*d[0]+Math.sin(c.a)*d[1])}
+  else{c.h=c.lv?RAMP.H:0;c.pitch=0}}
+function inGarage(T,x,y,loose){if(!T.grid)return null;const e=loose?0:16;for(const g of T.grid.gar)if(x>g.x0+e&&x<g.x1-e&&y>g.y0+e&&y<g.y1-e)return g;return null}
+function gridMove(c,ox,oy,T){const g0=inGarage(T,ox,oy,1);GF={lv:c.lv|0,ramp:!!onRamp(T,g0,ox,oy)};try{gridMove0(c,ox,oy,T)}finally{GF={lv:0,ramp:false}}garLevel(c,T)}
+function gridMove0(c,ox,oy,T){if(gridFree(T,c.x,c.y))return;
   const kx=gridFree(T,c.x,oy),ky=gridFree(T,ox,c.y);let hit;
   if(kx){c.y=oy;hit=Math.abs(c.vy);c.vy*=-0.25;c.vx*=0.85}else if(ky){c.x=ox;hit=Math.abs(c.vx);c.vx*=-0.25;c.vy*=0.85}else{c.x=ox;c.y=oy;hit=Math.hypot(c.vx,c.vy);c.vx*=-0.25;c.vy*=-0.25}
   if(c===S.me&&hit>120){S.shake=0.3;sfx('hit')}}
 // line of sight between two points: blocked by buildings
 function gridLOS(T,ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/30);for(let k=1;k<n;k++){const f=k/n;if(!gridFree(T,ax+(bx-ax)*f,ay+(by-ay)*f))return false}return true}
 const COPVIEW={d:1100,a:0.95,near:150};
-function copSees(c,m,T){const dx=m.x-c.x,dy=m.y-c.y,d=Math.hypot(dx,dy);if(d>COPVIEW.d)return false;
+function copSees(c,m,T){if((c.lv|0)!==(m.lv|0))return false;const dx=m.x-c.x,dy=m.y-c.y,d=Math.hypot(dx,dy);if(d>COPVIEW.d)return false;
   if(d>COPVIEW.near&&Math.abs(wrapA(Math.atan2(dy,dx)-c.a))>COPVIEW.a)return false;return gridLOS(T,c.x,c.y,m.x,m.y)}
 // nearest intersection and the next one towards a target, along the streets
 function gridNode(T,x,y){const G=T.grid;return[clamp(Math.round((x-G.ox)/G.p),0,G.n),clamp(Math.round((y-G.oy)/G.p),0,G.n)]}
@@ -2129,17 +2142,18 @@ function chaseOpen(){const T=S.T,G=T.grid,ch=S.chase,m=S.me;S.open=true;ch.open=
 function chaseTick(dt){const T=S.T,ch=S.chase,m=S.me;if(!ch)return;
   if(!ch.open){if(m.lap>=1&&ch.at==null)ch.at=S.clock+3+Math.random()*14;if(ch.at!=null&&S.clock>=ch.at)chaseOpen();return}
   const cops=S.cars.filter(c=>c.bot&&c.bot.cop);let seen=false,near=1e9;
-  const alarm=S.clock<ch.alarm;for(const c of cops){if(copSees(c,m,T))seen=true;near=Math.min(near,Math.hypot(c.x-m.x,c.y-m.y))}
+  const alarm=S.clock<ch.alarm;for(const c of cops){if(copSees(c,m,T))seen=true;if((c.lv|0)===(m.lv|0))near=Math.min(near,Math.hypot(c.x-m.x,c.y-m.y))}
   if(inGarage(T,m.x,m.y)&&!cops.some(c=>inGarage(T,c.x,c.y)===inGarage(T,m.x,m.y)&&copSees(c,m,T)))seen=seen&&cops.some(c=>Math.hypot(c.x-m.x,c.y-m.y)<300);
   if(seen||alarm){if(ch.lost){ch.lost=0;radio(RADIO.chase.again)}ch.lastSeen=S.clock;ch.lkp={x:m.x,y:m.y}}
   const since=S.clock-ch.lastSeen;if(!ch.lost&&since>10){ch.lost=1;radio(RADIO.chase.lost)}
   ch.heat=clamp(ch.heat+(near<62&&Math.abs(m.vf)<140?dt:-dt*0.6),0,3);
   const bar=$('copbar');bar.style.setProperty('--h',(ch.heat/3*100)+'%');bar.classList.toggle('hot',seen);
-  $('copst').textContent=alarm?'Die Polizei ist alarmiert! Fahr weg!':seen?'ENTDECKT! Brich den Sichtkontakt ab':ch.lost?'Abgehängt! Ab ins Parkhaus (P)':'Sie suchen dich … noch '+Math.ceil(10-since)+' s';
+  $('copst').textContent=alarm?'Die Polizei ist alarmiert! Fahr weg!':seen?'ENTDECKT! Brich den Sichtkontakt ab':ch.lost?(inGarage(T,m.x,m.y)?'Hoch in den 2. Stock!':'Abgehängt! Ab ins Parkhaus (P), 2. Stock'):'Sie suchen dich … noch '+Math.ceil(10-since)+' s';
   bar.classList.toggle('lost',!!ch.lost);
   const g=inGarage(T,m.x,m.y);
-  if(g&&!seen&&ch.lost&&!m.fin){ch.escaped=1;m.fin=S.clock;S.resAt=S.clock+1.2;toast('Versteckt!');sfx('fanfare')}
+  if(g&&m.lv===1&&m.h>=RAMP.H-0.5&&!seen&&ch.lost&&!m.fin){ch.escaped=1;m.fin=S.clock;S.resAt=S.clock+1.2;toast('Versteckt!');sfx('fanfare')}
   else if(g&&!ch.lost&&S.clock>(ch.warnT||0)){ch.warnT=S.clock+3;toast('Sie sehen dich noch!')}
+  else if(g&&ch.lost&&!m.lv&&S.clock>(ch.warnT||0)){ch.warnT=S.clock+4;toast('Über die Rampe in den 2. Stock!')}
   if(ch.heat>=3&&!m.fin){S.story.busted=1;m.fin=S.clock;S.resAt=S.clock+1.4;toast('Gefasst!');sfx('hit')}}
 // minimap for the open city
 function gridMini(g,w,h){const T=S.T,G=T.grid,pad=6*dpr,ext=G.ext+G.w,sc=Math.min(w,h-2*pad)/ext*0.98,ox=(w-ext*sc)/2+G.w/2*sc,oy=(h-ext*sc)/2+G.w/2*sc,X=x=>ox+(x-G.ox)*sc,Y=y=>oy+(y-G.oy)*sc;
@@ -2216,20 +2230,39 @@ function gridCity3D(T,Wd,std){const G=T.grid,r=rng(77),h=G.w/2,B=G.p-G.w,q=prof.
   // lane dashes on every street
   for(let k=0;k<=G.n;k++)for(let s=0;s<G.n;s++)for(let l=h+30;l<G.p-h-20;l+=60){const a=G.ox+k*G.p,b=G.oy+s*G.p+l;dash.push(M4(a,0.6,b,3,0.2,26));dash.push(M4(G.ox+s*G.p+l,0.6,G.oy+k*G.p,26,0.2,3))}
   Wd.add(inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#d8d8d8'}),dash));
-  // parking garages: three decks, open front, big blue P
+  // parking garages: two storeys (ground floor + open roof deck), ramp along one side, big blue P
   const gm=std('#6b6f78'),dm=std('#3d4048');
   for(const g of G.gar){const W=g.x1-g.x0,Hh=g.y1-g.y0,mx=(g.x0+g.x1)/2,my=(g.y0+g.y1)/2,gw=124;
-    const wall=(x,y,sx,sz)=>{for(let f=0;f<3;f++){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,f?8:12,sz),gm);m.position.set(x,f?24+f*24:6,y);Wd.add(m)}};
+    const HD=RAMP.H,wall=(x,y,sx,sz)=>{for(const [yy,hh] of [[6,12],[HD-3,6],[HD+7,10]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,hh,sz),gm);m.position.set(x,yy,y);Wd.add(m)}};
+    const XY=(u,v)=>garXY(G,g,u,v),box=(u0,u1,v0,v1,y0,y1,mat)=>{const a=XY(u0,v0),b=XY(u1,v1),m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(b[0]-a[0]),y1-y0,Math.abs(b[1]-a[1])),mat);m.position.set((a[0]+b[0])/2,(y0+y1)/2,(a[1]+b[1])/2);Wd.add(m);return m};
+    const quad=(pts,mat)=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pts.flatMap(([u,v,y])=>{const p=XY(u,v);return[p[0],y,p[1]]}),3));ge.setIndex([0,1,2,0,2,3]);ge.computeVertexNormals();const m=new THREE.Mesh(ge,mat);Wd.add(m);return m};
+    const IW=g.x1-g.x0-28,{v0,ua,ub}=RAMP;
     const side=(sd)=>{const hor=sd==='n'||sd==='s',y=sd==='n'?g.y0+7:sd==='s'?g.y1-7:0,x=sd==='w'?g.x0+7:sd==='e'?g.x1-7:0;
       if(sd===g.sd){if(hor){const L=(W-gw)/2;wall(g.x0+L/2,y,L,14);wall(g.x1-L/2,y,L,14)}else{const L=(Hh-gw)/2;wall(x,g.y0+L/2,14,L);wall(x,g.y1-L/2,14,L)}}
       else if(hor)wall(mx,y,W,14);else wall(x,my,14,Hh)};
     ['n','s','e','w'].forEach(side);
-    for(const f of [52,76]){const d=new THREE.Mesh(new THREE.BoxGeometry(W,3,Hh),dm);d.position.set(mx,f,my);Wd.add(d)}
-    for(const [px,py] of [[g.x0+24,g.y0+24],[g.x1-24,g.y0+24],[g.x0+24,g.y1-24],[g.x1-24,g.y1-24]]){const c=new THREE.Mesh(new THREE.BoxGeometry(8,78,8),gm);c.position.set(px,39,py);Wd.add(c)}
-    for(let k=0;k<4;k++){const lt=new THREE.Mesh(new THREE.BoxGeometry(W*0.7,1,4),new THREE.MeshBasicMaterial({color:'#e8f4ff'}));lt.position.set(mx,50,g.y0+Hh*(0.2+k*0.2));Wd.add(lt)}
+    // upper deck: everything except the ramp opening
+    const dkm=R3.deckMat||(R3.deckMat=new THREE.MeshStandardMaterial({color:'#8a8f99',roughness:0.9})),yel=R3.yelMat||(R3.yelMat=new THREE.MeshBasicMaterial({color:'#ffd21f'})),rmp=R3.rampMat||(R3.rampMat=new THREE.MeshStandardMaterial({color:'#6d727c',roughness:0.95,side:THREE.DoubleSide}));
+    box(0,IW+14,0,v0,HD-4,HD,dkm);box(ub,IW+14,v0,IW+14,HD-4,HD,dkm);
+    // ramp, its yellow edge, the curb on the inner side and the railing round the opening up top
+    quad([[ua,v0,0.8],[ua,IW+14,0.8],[ub,IW+14,HD],[ub,v0,HD]],rmp);
+    quad([[ua,v0,1],[ub,v0,HD],[ub,v0,HD+7],[ua,v0,8]],yel);
+    box(14,ub-40,v0-3,v0+3,HD,HD+9,yel);box(ub,IW+14,v0-3,v0+3,0,HD-4,gm);
+    for(let k=0;k<6;k++){const u=ua+30+k*50;quad([[u,v0+20,0.9+HD*(u-ua)/(ub-ua)+0.6],[u,IW,0.9+HD*(u-ua)/(ub-ua)+0.6],[u+10,IW,0.9+HD*(u+10-ua)/(ub-ua)+0.6],[u+10,v0+20,0.9+HD*(u+10-ua)/(ub-ua)+0.6]],yel)}
+    const ar=texCanvas(64,64,(c2)=>{c2.fillStyle='#ffffff';c2.beginPath();c2.moveTo(32,6);c2.lineTo(56,34);c2.lineTo(40,34);c2.lineTo(40,58);c2.lineTo(24,58);c2.lineTo(24,34);c2.lineTo(8,34);c2.closePath();c2.fill()});
+    const arm=new THREE.MeshBasicMaterial({map:ar,transparent:true}),dr=garDir(g),aw=new THREE.Mesh(new THREE.PlaneGeometry(60,60),arm);aw.rotation.x=-Math.PI/2;aw.rotation.z=-Math.atan2(dr[1],dr[0])-Math.PI/2;const ap=XY(ua-40,(v0+IW+14)/2);aw.position.set(ap[0],2.8,ap[1]);Wd.add(aw);
+    const s2=new THREE.Mesh(new THREE.PlaneGeometry(90,22),new THREE.MeshBasicMaterial({map:texCanvas(256,64,(c2)=>{c2.fillStyle='#1f6fe5';c2.fillRect(0,0,256,64);c2.fillStyle='#fff';c2.font='bold 40px Barlow,sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText('↑ 2. STOCK',128,34)}),side:THREE.DoubleSide}));
+    const sp2=XY(ua-6,(v0+IW+14)/2);s2.position.set(sp2[0],HD-14,sp2[1]);s2.rotation.y=Math.atan2(dr[0],dr[1])+Math.PI;Wd.add(s2);
+    for(const [pu,pv] of [[40,40],[40,v0-40],[IW-26,40],[IW-26,v0-40],[(IW+14)/2,40],[(IW+14)/2,v0-40],[IW-26,IW-26]]){const p=XY(pu,pv),c=new THREE.Mesh(new THREE.BoxGeometry(10,HD,10),gm);c.position.set(p[0],HD/2,p[1]);Wd.add(c)}
+    for(let k=0;k<4;k++){const u=60+k*120;box(u,u+80,40,v0-40,HD-6,HD-5,new THREE.MeshBasicMaterial({color:'#e8f4ff'}))}
+    // roof deck: lot texture, lamps, a few parked cars
+    const tp=new THREE.Mesh(new THREE.PlaneGeometry(IW-10,IW-10),new THREE.MeshBasicMaterial({map:R3.garTex||null,color:'#9aa0aa'}));tp.rotation.x=-Math.PI/2;
+    for(const [pu,pv] of [[90,90],[IW-60,90],[90,v0-60],[IW-60,v0-60]]){const p=XY(pu,pv),lp=new THREE.Mesh(new THREE.BoxGeometry(3,40,3),dm);lp.position.set(p[0],HD+20,p[1]);Wd.add(lp);const hd=new THREE.Mesh(new THREE.BoxGeometry(14,3,6),new THREE.MeshBasicMaterial({color:'#fff6d8'}));hd.position.set(p[0],HD+40,p[1]);Wd.add(hd)}
+    for(let k=0;k<4;k++){const u=IW-40,v=60+k*90,p=XY(u,v),c=new THREE.Mesh(new THREE.BoxGeometry(30,12,30),std(['#c9a21f','#2a4f8c','#d0d3d8','#8c2a2a'][k]));c.position.set(p[0],HD+6,p[1]);Wd.add(c)}
     for(let k=0;k<7;k++){const f=(k+0.5)/7,hor=g.sd==='n'||g.sd==='s',px=hor?g.x0+30+f*(W-60):g.sd==='e'?g.x0+34:g.x1-34,py=hor?(g.sd==='s'?g.y0+34:g.y1-34):g.y0+30+f*(Hh-60);if(k===3)continue;
       const c=new THREE.Mesh(new THREE.BoxGeometry(hor?22:38,12,hor?38:22),std(['#8c2a2a','#2a4f8c','#d0d3d8','#1b1d22','#c9a21f'][k%5]));c.position.set(px,8,py);Wd.add(c)}
     const flt=R3.garTex||(R3.garTex=texCanvas(256,256,(c2)=>{c2.fillStyle='#4a4e57';c2.fillRect(0,0,256,256);c2.fillStyle='#e8e8e8';for(let k=0;k<8;k++){c2.fillRect(k*32+2,0,3,70);c2.fillRect(k*32+2,186,3,70)}c2.fillStyle='#ffd21f';c2.font='bold 40px Barlow,sans-serif';c2.textAlign='center';c2.fillText('P',128,140)}));const fl=new THREE.Mesh(new THREE.PlaneGeometry(W-20,Hh-20),new THREE.MeshBasicMaterial({map:flt,color:'#9aa0aa'}));fl.rotation.x=-Math.PI/2;fl.position.set(mx,2.6,my);Wd.add(fl);
+    tp.material.map=flt;tp.material.needsUpdate=true;tp.position.set(mx,HD+0.6,my);Wd.add(tp);
     const sg=new THREE.Mesh(new THREE.BoxGeometry(46,46,4),new THREE.MeshBasicMaterial({map:texCanvas(64,64,(c2)=>{c2.fillStyle='#1f6fe5';c2.fillRect(0,0,64,64);c2.fillStyle='#fff';c2.font='bold 50px Barlow,sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText('P',32,35)})}));
     const o={n:[mx,g.y0-4,0],s:[mx,g.y1+4,Math.PI],e:[g.x1+4,my,-Math.PI/2],w:[g.x0-4,my,Math.PI/2]}[g.sd];sg.position.set(o[0],100,o[1]);sg.rotation.y=o[2];Wd.add(sg);
     const pole=new THREE.Mesh(new THREE.BoxGeometry(4,80,4),dm);pole.position.set(o[0],60,o[1]);Wd.add(pole)}
@@ -2262,7 +2295,7 @@ const SN=()=>prof.name||'Kid';
 const CHAP=[
  {t:'Rost & Staub',s:'Verlassenes Stadion · 3 Teile',track:5,steps:3,parts:['Sandgrube','Schrottkurve','Rostkönig'],kind:'scrap',who:'oma',goal:'Gewinne dieses Rennen im alten, verlassenen Stadion. Du brauchst alle drei Teile, um Kapitel 2 freizuschalten.',tags:['🏚️ Verlassenes Stadion · 3 Runden','🎯 Ziel: Platz 1']},
  {t:'Die Chance',s:'R3-Nachwuchsrennen',track:7,steps:1,kind:'r3',who:'brandt',goal:'Coach Brandt lässt dich ein einziges Mal im R3-Feld mitfahren. Zeig, was du kannst, gegen echte Rennwagen auf der Übungsstrecke der R1.',tags:['🏁 R1-Übungsstrecke · 3 Runden','🎯 Ziel: ins Ziel kommen','⭐ Platz 4 = 3 Sterne']},
- {t:'Straßen der Nacht',s:'Illegal · Polizei-Jagd',track:6,steps:3,kind:'street',who:'rocco',goal:'Nachts im Hafenviertel: zwei illegale Straßenrennen und dazwischen eine Flucht vor der Polizei.',tags:['🌙 Hafenviertel','🚓 Polizei abhängen','🎯 Rennen gewinnen']},
+ {t:'Straßen der Nacht',s:'Illegal · Straßenrennen',track:6,steps:3,kind:'street',who:'rocco',goal:'Nachts im Hafenviertel und mitten in der Neustadt: drei illegale Straßenrennen. Zeig den anderen, wer hier nachts der Schnellste ist.',tags:['🌙 Hafenviertel & Neustadt','🏁 3 Straßenrennen','🎯 Rennen gewinnen']},
  {t:'Der Blitz',s:'Prüfung beim Champion',track:3,steps:1,kind:'trial',who:'rocco',goal:'Rocco fährt seine alte Bestzeit als Geisterauto. Schlag ihn auf dem Alpenpass.',tags:['🏔️ Alpenpass · 2 Runden','👻 Rocco als Geist','🎯 Vor ihm ins Ziel']},
  {t:'Ultra Turbo Racer',s:'R1-Finale gegen Vex',track:8,steps:1,kind:'final',who:'vex',goal:'Das R1-Finale in der großen Arena: volle Tribünen, Flutlicht, acht Autos, fünf Runden. Vex will seinen Titel behalten.',tags:['🏆 R1-Arena · 5 Runden','👥 8 Fahrer','🎯 Ziel: Platz 1']}
 ];
@@ -2290,7 +2323,7 @@ const RADIO={
  scrap:{go:[['oma','Los, los, los! Gib Gas, mein Junge!']],last:[['oma','Letzte Runde! Ich kann gar nicht hinsehen!']]},
  r3:{go:[['brandt','Box an Fahrer: halt dich raus aus den Zweikämpfen. Ins Ziel kommen.']],last:[['brandt','Letzte Runde. Keine Dummheiten, Kleiner.']]},
  street:{go:[['kid','Kein Funk, keine Regeln. Nur ich und die Straße.']],last:[['kid','Letzte Runde. Jetzt alles oder nichts!']]},
- chase:{go:[['cop','Zentrale an alle Einheiten: illegales Rennen in der Neustadt. Sperren öffnen, Fahrzeuge stellen!'],['kid','Mist, die Polizei! Die Absperrungen sind weg!'],['rocco','Ruhig, Junge. Du kennst mich nicht, aber ich kenne diese Stadt. Raus aus ihrem Blickfeld, dann versteck dich in einem Parkhaus. Die sind auf deiner Karte mit P markiert.']],again:[['cop','Fahrzeug wieder gesichtet! Alle Einheiten hinterher!']],lost:[['rocco','Sie haben dich verloren. Jetzt ab ins nächste Parkhaus, bevor sie dich wieder sehen!']]},
+ chase:{go:[['cop','Zentrale an alle Einheiten: illegales Rennen in der Neustadt. Sperren öffnen, Fahrzeuge stellen!'],['kid','Mist, die Polizei! Die Absperrungen sind weg!'],['rocco','Ruhig, Junge. Du kennst mich nicht, aber ich kenne diese Stadt. Raus aus ihrem Blickfeld, dann versteck dich oben im zweiten Stock eines Parkhauses. Die sind auf deiner Karte mit P markiert.']],again:[['cop','Fahrzeug wieder gesichtet! Alle Einheiten hinterher!']],lost:[['rocco','Sie haben dich verloren. Jetzt ab ins nächste Parkhaus, die Rampe hoch in den zweiten Stock, bevor sie dich wieder sehen!']]},
  trial:{go:[['rocco','Das ist mein Geist. Lass ihn nicht davonfahren.']],last:[['rocco','Letzte Runde. Spät bremsen, früh aufs Gas.']]},
  final:{go:[['rocco','Grünes Licht! Bleib ruhig in Kurve eins.'],['vex','Viel Spaß im Windschatten, Kleiner.']],pass:[['vex','Was?! Der Schrottplatz-Junge überholt mich?'],['rocco','Genau so! Jetzt nicht mehr hergeben!']],last:[['rocco','Letzte Runde. Das ist der Moment, für den du gebaut wurdest.']]}
 };
