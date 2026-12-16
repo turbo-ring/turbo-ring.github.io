@@ -48,10 +48,40 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 #s-start.go .slot{animation:eshake .09s linear 10}
 @keyframes eshake{50%{transform:translate(1px,-1px)}}
 @media(prefers-reduced-motion:reduce){#bengine,#s-start.go .slot{animation:none}}
-#s-menu .card{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:center}
-#s-menu h1{font-size:clamp(42px,8vw,68px);color:var(--red);letter-spacing:.01em}
-#s-menu .sub{font-size:17px;margin:8px 0 16px}
-@media(max-width:760px){#s-menu .card{grid-template-columns:minmax(0,1fr)}#s-menu .slot{order:-1;aspect-ratio:16/8}}
+#s-menu{padding:0;place-items:stretch}
+#s-menu.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-rows:auto 1fr auto;grid-template-areas:"title acc" "mid modes" "gar modes";gap:14px;padding:18px 22px}
+#s-menu .m-title{grid-area:title;align-self:start}
+#s-menu .m-title .flag{width:150px}
+#s-menu h1{font-size:clamp(40px,6.5vw,72px);color:#fff;letter-spacing:.01em;text-shadow:0 4px 0 var(--red),0 0 30px rgba(0,0,0,.5)}
+#s-menu .sub{font-size:16px;margin:6px 0 0;color:#e9ebef;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#s-menu .panel{background:var(--paper);border-radius:18px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+#s-menu .m-acc{grid-area:acc;align-self:start;display:grid;gap:8px}
+#s-menu .err:empty{display:none}
+#s-menu .m-acc .ph{font:400 20px "Russo One",Impact,sans-serif}
+#s-menu .m-acc input{min-height:46px}
+#s-menu .m-modes{grid-area:modes;align-self:end;display:grid;gap:10px}
+#s-menu .mode{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-align:left;min-height:72px;padding:10px 16px;border-radius:16px}
+#s-menu .mode .mi{font-size:30px;line-height:1}
+#s-menu .mode b{display:block;font-size:19px}
+#s-menu .mode small{display:block;font:600 13px Barlow,sans-serif;opacity:.75}
+#s-menu .m-gar{grid-area:gar;align-self:end;justify-self:start;display:grid;gap:10px;width:min(420px,100%)}
+#s-menu .m-gb{display:grid;grid-template-columns:1.4fr 1fr}
+#s-menu .garb{font-size:20px;min-height:60px}
+#s-menu .setb{background:rgba(10,10,14,.7);color:#fff;border-color:rgba(255,255,255,.5)}
+#s-menu .slot{aspect-ratio:16/10}
+#s-menu.on{background:linear-gradient(90deg,rgba(10,10,14,.55),rgba(10,10,14,.15) 55%,rgba(10,10,14,.5))}
+#s-menu .slot{border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+@media(max-width:760px),(max-height:520px){#s-menu.on{grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:8px;padding:10px 12px;overflow:auto}
+ #s-menu .m-title .sub,#s-menu .m-acc .note,#s-menu .mode small,#s-menu .m-title .flag{display:none}#s-menu h1{font-size:34px}
+ #s-menu .panel{padding:10px}#s-menu .mode{min-height:50px}#s-menu .mode .mi{font-size:22px}#s-menu .mode b{font-size:16px}#s-menu .m-acc input{min-height:38px}
+ #s-menu .slot{display:none}#s-menu .garb{min-height:48px}
+ #s-menu .m-modes label b,#s-menu #mpnote{display:none}#s-menu .m-modes{gap:7px}
+ #s-menu .m-acc{padding:0;background:none!important;box-shadow:none;border:0!important;justify-self:end;position:relative;z-index:3}
+ #s-menu .m-acc>.col{display:none!important}#s-menu .m-acc .acct{display:block}
+ #s-menu .m-acc.open{position:fixed;inset:10px 12px auto auto;width:min(340px,calc(100vw - 24px));padding:12px;background:#15161b!important;color:#fff;border-radius:16px}
+ #s-menu .m-acc.open>.col.cur{display:grid!important}#s-menu .m-acc.open .acct{justify-self:end;margin-bottom:6px}}
+#s-menu .acct{display:none;min-height:42px;padding:6px 16px;border-radius:999px;background:#15161b;color:#fff;border:1px solid rgba(255,255,255,.35);font-size:15px}
+@media(max-width:600px) and (orientation:portrait){#s-menu.on{grid-template-columns:1fr;grid-template-areas:"title" "acc" "modes" "gar";grid-template-rows:auto}}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts button{background:#eef0f3;color:var(--ink);min-height:44px;padding:8px 14px;font-size:15px}
 .opts button.sel{background:var(--ink);color:#fff}
@@ -190,28 +220,33 @@ tr.me td{background:#fff6cc}
 </section>
 
 <section class="scr" id="s-menu">
-  <div class="card">
-    <div>
-      <div class="flag"></div>
-      <h1>Turbo Ring</h1>
-      <p class="sub">Fünf Strecken von der Stadt bis in die Alpen. Tune dein Auto in der Garage und fordere deine Freunde mit einem Code heraus.</p>
-      <div class="col">
-        <label class="col" style="gap:4px"><b>Dein Fahrername</b><input id="name" maxlength="14" autocomplete="off" placeholder="z. B. Bene"></label>
-        <button class="pri" id="bsolo" type="button">Allein fahren</button>
-        <div class="row" style="display:grid;grid-template-columns:1fr 1fr">
-          <button id="bhost" type="button" disabled>Rennen erstellen</button>
-          <button id="bjoin" type="button" disabled>Mit Code beitreten</button>
-        </div>
-        <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr">
-          <button class="ghost" id="bgar" type="button">Garage</button>
-          <button class="ghost" id="bacc" type="button">Konto</button>
-          <button class="ghost" id="bset" type="button">Einstellungen</button>
-        </div>
-        <p class="note" id="accline" style="margin:0"></p>
-      </div>
-      <p class="note" id="mpnote">Mehrspieler wird verbunden …</p>
+  <div class="m-title"><div class="flag"></div><h1>Turbo Ring</h1><p class="sub">Fünf Strecken von der Stadt bis in die Alpen.</p></div>
+  <div class="m-acc panel">
+    <button class="acct" id="acct" type="button">👤 <span id="accttx">Anmelden</span></button>
+    <div id="acc-out" class="col">
+      <b class="ph">Anmelden</b>
+      <input id="aname" maxlength="14" autocomplete="username" placeholder="Kontoname" aria-label="Kontoname">
+      <input id="apass" type="password" maxlength="64" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)" aria-label="Passwort">
+      <p class="err" id="aerr" style="margin:0"></p>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button class="pri" id="blogin" type="button">Anmelden</button><button id="bsignup" type="button">Konto erstellen</button></div>
+      <p class="note" style="margin:0">Speichert freigeschaltete Autos, Siege und Rekorde auf allen Geräten.</p>
     </div>
+    <div id="acc-in" class="col" style="display:none">
+      <b class="ph" id="ainfo"></b>
+      <p class="note" id="astat" style="margin:0"></p>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button id="bsync" type="button">Speichern</button><button class="ghost" id="blogout" type="button">Abmelden</button></div>
+    </div>
+  </div>
+  <div class="m-modes panel">
+    <label class="col" style="gap:4px"><b>Dein Fahrername</b><input id="name" maxlength="14" autocomplete="off" placeholder="z. B. Bene"></label>
+    <button class="mode pri" id="bsolo" type="button"><span class="mi">🏁</span><span><b>Allein fahren</b><small>Gegen KI-Gegner, 3 Stufen</small></span></button>
+    <button class="mode" id="bhost" type="button" disabled><span class="mi">👥</span><span><b>Rennen erstellen</b><small>Freunde per Code einladen</small></span></button>
+    <button class="mode" id="bjoin" type="button" disabled><span class="mi">🔑</span><span><b>Mit Code beitreten</b><small>Code vom Freund eingeben</small></span></button>
+    <p class="note" id="mpnote" style="margin:0">Mehrspieler wird verbunden …</p>
+  </div>
+  <div class="m-gar">
     <div class="slot" data-slot="menu"></div>
+    <div class="row m-gb"><button class="pri garb" id="bgar" type="button">🔧 Garage</button><button class="ghost setb" id="bset" type="button" aria-label="Einstellungen">⚙️ Einstellungen</button></div>
   </div>
 </section>
 
@@ -226,25 +261,6 @@ tr.me td{background:#fff6cc}
       <div class="tabs" id="gtabs"></div>
       <div class="gl" id="gbody"></div>
       <div class="row" style="margin-top:8px"><button class="pri" id="bgarok" type="button">Fertig</button><button class="ghost" id="brand" type="button">Zufallsdesign</button></div>
-    </div>
-  </div>
-</section>
-
-<section class="scr" id="s-acc">
-  <div class="card col">
-    <h2>Konto</h2>
-    <div id="acc-out" class="col">
-      <p style="margin:0">Mit einem Konto bleiben deine freigeschalteten Autos, Siege und Rekorde gespeichert, auch auf anderen Geräten.</p>
-      <label class="col" style="gap:4px"><b>Kontoname</b><input id="aname" maxlength="14" autocomplete="username" placeholder="z. B. Bene_07"></label>
-      <label class="col" style="gap:4px"><b>Passwort</b><input id="apass" type="password" maxlength="64" autocomplete="current-password" placeholder="mindestens 6 Zeichen"></label>
-      <p class="err" id="aerr" style="margin:0"></p>
-      <div class="row"><button class="pri" id="blogin" type="button">Anmelden</button><button id="bsignup" type="button">Konto erstellen</button><button class="ghost" data-back type="button">Zurück</button></div>
-      <p class="note" style="margin:0">Merk dir dein Passwort gut, es lässt sich nicht per E-Mail zurücksetzen.</p>
-    </div>
-    <div id="acc-in" class="col" style="display:none">
-      <p style="margin:0" id="ainfo"></p>
-      <p class="note" id="astat" style="margin:0"></p>
-      <div class="row"><button class="pri" id="bsync" type="button">Jetzt speichern</button><button id="blogout" type="button">Abmelden</button><button class="ghost" data-back type="button">Zurück</button></div>
     </div>
   </div>
 </section>
@@ -1671,7 +1687,7 @@ cv.addEventListener('pointerdown',()=>cv.focus());
  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01){vp.content=base+',minimum-scale=1';setTimeout(()=>vp.content=base,300)}});
 }
 // ---------- accounts (Supabase auth + one progress row per player) ----------
-const SB_URL='',SB_KEY='';
+const SB_URL='https://bormzrwnqkaqyxirblup.supabase.co',SB_KEY='sb_publishable_Bqpw7z6PxvT6zWSRbmNbSQ_WctEXbTZ';
 const ACC={s:store.get('acct',null),timer:0,busy:false};
 const accEmail=n=>n.toLowerCase()+'@spieler.turbo-ring.github.io';
 function accReady(){return !!(SB_URL&&SB_KEY)}
@@ -1702,11 +1718,10 @@ async function accAuth(signup){if(ACC.busy)return;const n=$('aname').value.trim(
     accSession(j,n);$('apass').value='';if(!prof.name){prof.name=cleanName(n);store.set('name',prof.name);$('name').value=prof.name}
     await accPull();await accPush();$('aerr').textContent='';toast(signup?'Konto erstellt':'Angemeldet');accUI()}
   catch(e){$('aerr').textContent=accErr(e)}finally{ACC.busy=false}}
-function accUI(){const on=!!ACC.s;$('acc-out').style.display=on?'none':'';$('acc-in').style.display=on?'':'none';
-  $('accline').textContent=on?'Angemeldet als '+ACC.s.name+'. Dein Fortschritt wird gespeichert.':'';
-  if(on){$('ainfo').textContent='Angemeldet als '+ACC.s.name+'. Siege: '+prof.wins+' · Neon-Racer: '+(prof.neon?'freigeschaltet':'gesperrt')+' · Gold-Edition: '+(prof.wins?'freigeschaltet':'gesperrt')+' · Rekorde: '+Object.keys(prof.best).length;
+$('acct').onclick=()=>$('acct').parentNode.classList.toggle('open');
+function accUI(){const on=!!ACC.s;$('acc-out').style.display=on?'none':'';$('acc-in').style.display=on?'':'none';$('acc-out').classList.toggle('cur',!on);$('acc-in').classList.toggle('cur',on);$('accttx').textContent=on?ACC.s.name:'Anmelden';
+  if(on){$('ainfo').textContent='👤 '+ACC.s.name;
     $('astat').textContent=ACC.err?'Speichern hat zuletzt nicht geklappt: '+accErr(ACC.err):ACC.last?'Zuletzt gespeichert um '+new Date(ACC.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.':'Wird automatisch nach jedem Rennen und jeder Änderung in der Garage gespeichert.'}}
-$('bacc').onclick=()=>{saveName();accUI();show('acc');if(ACC.s&&accReady())accPull().then(()=>{ACC.err=null;accUI()}).catch(e=>{ACC.err=e.message;accUI()})};
 $('blogin').onclick=()=>accAuth(false);$('bsignup').onclick=()=>accAuth(true);
 $('apass').addEventListener('keydown',e=>{if(e.key==='Enter')accAuth(false)});
 $('bsync').onclick=()=>{ACC.err=null;accPush().then(()=>{toast('Gespeichert');accUI()}).catch(e=>{ACC.err=e.message;accUI()})};
