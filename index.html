@@ -202,10 +202,12 @@ tr.me td{background:#fff6cc}
           <button id="bhost" type="button" disabled>Rennen erstellen</button>
           <button id="bjoin" type="button" disabled>Mit Code beitreten</button>
         </div>
-        <div class="row" style="display:grid;grid-template-columns:1fr 1fr">
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr">
           <button class="ghost" id="bgar" type="button">Garage</button>
+          <button class="ghost" id="bacc" type="button">Konto</button>
           <button class="ghost" id="bset" type="button">Einstellungen</button>
         </div>
+        <p class="note" id="accline" style="margin:0"></p>
       </div>
       <p class="note" id="mpnote">Mehrspieler wird verbunden …</p>
     </div>
@@ -224,6 +226,25 @@ tr.me td{background:#fff6cc}
       <div class="tabs" id="gtabs"></div>
       <div class="gl" id="gbody"></div>
       <div class="row" style="margin-top:8px"><button class="pri" id="bgarok" type="button">Fertig</button><button class="ghost" id="brand" type="button">Zufallsdesign</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="scr" id="s-acc">
+  <div class="card col">
+    <h2>Konto</h2>
+    <div id="acc-out" class="col">
+      <p style="margin:0">Mit einem Konto bleiben deine freigeschalteten Autos, Siege und Rekorde gespeichert, auch auf anderen Geräten.</p>
+      <label class="col" style="gap:4px"><b>Kontoname</b><input id="aname" maxlength="14" autocomplete="username" placeholder="z. B. Bene_07"></label>
+      <label class="col" style="gap:4px"><b>Passwort</b><input id="apass" type="password" maxlength="64" autocomplete="current-password" placeholder="mindestens 6 Zeichen"></label>
+      <p class="err" id="aerr" style="margin:0"></p>
+      <div class="row"><button class="pri" id="blogin" type="button">Anmelden</button><button id="bsignup" type="button">Konto erstellen</button><button class="ghost" data-back type="button">Zurück</button></div>
+      <p class="note" style="margin:0">Merk dir dein Passwort gut, es lässt sich nicht per E-Mail zurücksetzen.</p>
+    </div>
+    <div id="acc-in" class="col" style="display:none">
+      <p style="margin:0" id="ainfo"></p>
+      <p class="note" id="astat" style="margin:0"></p>
+      <div class="row"><button class="pri" id="bsync" type="button">Jetzt speichern</button><button id="blogout" type="button">Abmelden</button><button class="ghost" data-back type="button">Zurück</button></div>
     </div>
   </div>
 </section>
@@ -340,7 +361,8 @@ const GAR=[
 /* ================= profile & settings ================= */
 const prof={wins:num(store.get('wins',0),0),neon:num(store.get('neon',0),0),best:store.get('best',{})||{},name:store.get('name',''),d:sanD(store.get('design',{b:store.get('b',0)})),
   set:Object.assign({cam:'chase',ks:1,touch:'on',sound:true,q:'hoch',diff:'mittel'},store.get('settings',{}))};
-const saveProf=()=>{store.set('design',prof.d);store.set('settings',prof.set)};
+const saveProfLocal=()=>{store.set('design',prof.d);store.set('settings',prof.set)};
+const saveProf=()=>{saveProfLocal();if(typeof accSoon==='function')accSoon()};
 
 /* ================= tracks ================= */
 const LAPS=3,STEP=10,BOTN=['Blitz','Rakete','Turbo','Kolben','Funke','Drift'];
@@ -576,7 +598,7 @@ function onLap(c){
     const before=S.cars.filter(o=>o!==c&&o.fin&&o.fin<c.fin).length+[...S.rem.values()].filter(r=>r.fin&&r.fin<c.fin).length;
     S.unlockedNeon=false;if(S.mode!=='demo'){const k=TRACKS[S.ti].name;if(!prof.best[k]||c.fin<prof.best[k]){prof.best[k]=c.fin;store.set('best',prof.best)}
       if(c.fin<55&&!prof.neon){prof.neon=1;store.set('neon',1);S.unlockedNeon=true;setTimeout(()=>toast('Neon-Racer freigeschaltet!'),2900)}}
-    S.unlocked=false;if(before===0){prof.wins++;store.set('wins',prof.wins);if(prof.wins===1){S.unlocked=true;setTimeout(()=>toast('Gold-Edition freigeschaltet!'),1500)}}}}
+    if(S.mode!=='demo')setTimeout(()=>accSoon(),100);S.unlocked=false;if(before===0){prof.wins++;store.set('wins',prof.wins);if(prof.wins===1){S.unlocked=true;setTimeout(()=>toast('Gold-Edition freigeschaltet!'),1500)}}}}
   else if(c===S.me&&c.lap>=1){toast(c.lap===LAPS-1?'Letzte Runde!':'Runde '+(c.lap+1));sfx('lap')}
 }
 function collide(a,bx,by,push){
@@ -1648,6 +1670,48 @@ cv.addEventListener('pointerdown',()=>cv.focus());
  const vp=$('vp'),base=vp.content;
  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01){vp.content=base+',minimum-scale=1';setTimeout(()=>vp.content=base,300)}});
 }
+// ---------- accounts (Supabase auth + one progress row per player) ----------
+const SB_URL='',SB_KEY='';
+const ACC={s:store.get('acct',null),timer:0,busy:false};
+const accEmail=n=>n.toLowerCase()+'@spieler.turbo-ring.github.io';
+function accReady(){return !!(SB_URL&&SB_KEY)}
+async function sb(path,opt){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(opt&&opt.tok)h.Authorization='Bearer '+opt.tok;if(opt&&opt.prefer)h.Prefer=opt.prefer;
+  const r=await fetch(SB_URL+path,{method:opt&&opt.method||'GET',headers:h,body:opt&&opt.body?JSON.stringify(opt.body):undefined});let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const m=(j&&(j.msg||j.error_description||j.message||j.error))||('Fehler '+r.status);const e=new Error(m);e.status=r.status;throw e}return j}
+function accSession(j,name){ACC.s={name,uid:j.user&&j.user.id,at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};store.set('acct',ACC.s)}
+async function accToken(){if(!ACC.s)throw new Error('nicht angemeldet');if(Date.now()>ACC.s.exp-60000){const j=await sb('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:ACC.s.rt}});accSession(j,ACC.s.name)}return ACC.s.at}
+function accData(){return{v:1,wins:prof.wins,neon:prof.neon,best:prof.best,d:prof.d,name:prof.name}}
+function accMerge(r){if(!r||typeof r!=='object')return;
+  prof.wins=Math.max(prof.wins,num(r.wins,0));prof.neon=Math.max(prof.neon,num(r.neon,0)?1:0);
+  if(r.best&&typeof r.best==='object')for(const k in r.best){const v=num(r.best[k],0);if(v>0&&(!prof.best[k]||v<prof.best[k]))prof.best[k]=v}
+  if(r.d)prof.d=sanD(r.d);if(r.name)prof.name=cleanName(r.name);
+  store.set('wins',prof.wins);store.set('neon',prof.neon);store.set('best',prof.best);store.set('name',prof.name);saveProfLocal();$('name').value=prof.name}
+async function accPush(){if(!ACC.s||!accReady())return;const tok=await accToken();
+  await sb('/rest/v1/progress',{method:'POST',tok,prefer:'resolution=merge-duplicates,return=minimal',body:{id:ACC.s.uid,data:accData(),updated_at:new Date().toISOString()}});ACC.last=Date.now()}
+async function accPull(){const tok=await accToken();const rows=await sb('/rest/v1/progress?select=data&id=eq.'+ACC.s.uid,{tok});if(rows&&rows[0])accMerge(rows[0].data)}
+function accSoon(){if(!ACC.s)return;clearTimeout(ACC.timer);ACC.timer=setTimeout(()=>accPush().then(accUI).catch(e=>{ACC.err=e.message;accUI()}),1500)}
+const accErr=e=>{const m=String(e&&e.message||e);if(/invalid login|invalid_credentials/i.test(m))return 'Name oder Passwort ist falsch.';if(/already registered|already exists/i.test(m))return 'Diesen Kontonamen gibt es schon. Melde dich an oder nimm einen anderen.';
+  if(/password/i.test(m))return 'Das Passwort ist zu schwach. Nimm mindestens 6 Zeichen.';if(/fetch|network|load failed/i.test(m))return 'Keine Verbindung zum Konto-Server. Bist du online?';return 'Das hat nicht geklappt: '+m};
+async function accAuth(signup){if(ACC.busy)return;const n=$('aname').value.trim(),pw=$('apass').value;
+  if(!accReady()){$('aerr').textContent='Konten werden gerade eingerichtet und sind bald verfügbar.';return}
+  if(!/^[A-Za-z0-9_-]{3,14}$/.test(n)){$('aerr').textContent='Der Kontoname braucht 3 bis 14 Zeichen: Buchstaben, Zahlen, _ oder -.';return}
+  if(pw.length<6){$('aerr').textContent='Das Passwort braucht mindestens 6 Zeichen.';return}
+  ACC.busy=true;$('aerr').textContent=signup?'Konto wird erstellt …':'Anmelden …';
+  try{const j=signup?await sb('/auth/v1/signup',{method:'POST',body:{email:accEmail(n),password:pw,data:{name:n}}}):await sb('/auth/v1/token?grant_type=password',{method:'POST',body:{email:accEmail(n),password:pw}});
+    if(!j.access_token)throw new Error('Keine Sitzung erhalten. Ist "Confirm email" in Supabase aus?');
+    accSession(j,n);$('apass').value='';if(!prof.name){prof.name=cleanName(n);store.set('name',prof.name);$('name').value=prof.name}
+    await accPull();await accPush();$('aerr').textContent='';toast(signup?'Konto erstellt':'Angemeldet');accUI()}
+  catch(e){$('aerr').textContent=accErr(e)}finally{ACC.busy=false}}
+function accUI(){const on=!!ACC.s;$('acc-out').style.display=on?'none':'';$('acc-in').style.display=on?'':'none';
+  $('accline').textContent=on?'Angemeldet als '+ACC.s.name+'. Dein Fortschritt wird gespeichert.':'';
+  if(on){$('ainfo').textContent='Angemeldet als '+ACC.s.name+'. Siege: '+prof.wins+' · Neon-Racer: '+(prof.neon?'freigeschaltet':'gesperrt')+' · Gold-Edition: '+(prof.wins?'freigeschaltet':'gesperrt')+' · Rekorde: '+Object.keys(prof.best).length;
+    $('astat').textContent=ACC.err?'Speichern hat zuletzt nicht geklappt: '+accErr(ACC.err):ACC.last?'Zuletzt gespeichert um '+new Date(ACC.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.':'Wird automatisch nach jedem Rennen und jeder Änderung in der Garage gespeichert.'}}
+$('bacc').onclick=()=>{saveName();accUI();show('acc');if(ACC.s&&accReady())accPull().then(()=>{ACC.err=null;accUI()}).catch(e=>{ACC.err=e.message;accUI()})};
+$('blogin').onclick=()=>accAuth(false);$('bsignup').onclick=()=>accAuth(true);
+$('apass').addEventListener('keydown',e=>{if(e.key==='Enter')accAuth(false)});
+$('bsync').onclick=()=>{ACC.err=null;accPush().then(()=>{toast('Gespeichert');accUI()}).catch(e=>{ACC.err=e.message;accUI()})};
+$('blogout').onclick=()=>{ACC.s=null;store.set('acct',null);accUI();toast('Abgemeldet')};
+accUI();if(ACC.s&&accReady())accPull().then(()=>{accUI();accPush()}).catch(()=>{});
 // start screen: car with your name, then fire up the engine
 $('bengine').onclick=()=>{if($('s-start').classList.contains('go'))return;audioInit();sfx('ignite');SR.rev=1.7;$('s-start').classList.add('go');
   setTimeout(()=>{$('s-start').classList.remove('go');show(afterStart)},1700)};
