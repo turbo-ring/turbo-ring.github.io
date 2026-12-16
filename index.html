@@ -40,8 +40,6 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 .st-top h1{color:#fff;font-size:clamp(46px,10vw,104px);letter-spacing:.02em;text-shadow:0 5px 0 var(--red),0 0 44px rgba(227,38,43,.55)}
 .st-top p{color:#c9ccd3;margin:8px 0 0;font-size:clamp(14px,2vw,18px)}
 .st-bot{position:absolute;left:0;right:0;bottom:6vh;display:grid;justify-items:center;gap:14px;padding:0 16px;transition:opacity .6s,transform .6s}
-#sname{width:min(320px,80vw);text-align:center;background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.25);font-weight:700}
-#sname::placeholder{color:#9aa0aa}
 #bengine{font-family:"Russo One",Impact,sans-serif;font-weight:400;font-size:clamp(20px,3.2vw,30px);padding:20px 44px;border-radius:999px;color:#fff;letter-spacing:.03em;
  background:radial-gradient(circle at 50% 30%,#ff5a5f,#c3121a 60%,#86090e);box-shadow:0 0 0 6px rgba(255,255,255,.14),0 0 0 11px #2a2c33,0 0 44px rgba(255,40,40,.65);animation:epulse 1.7s ease-in-out infinite}
 #bengine:active{transform:scale(.96)}
@@ -160,7 +158,6 @@ tr.me td{background:#fff6cc}
   <div class="slot" data-slot="start"></div>
   <div class="st-top"><div class="flag"></div><h1>Turbo Ring</h1><p>Arcade-Rennen mit Freunden</p></div>
   <div class="st-bot">
-    <input id="sname" maxlength="14" autocomplete="off" placeholder="Dein Fahrername" aria-label="Dein Fahrername">
     <button id="bengine" type="button">Starte den Motor</button>
   </div>
 </section>
@@ -1420,7 +1417,7 @@ function placeShowroom(id){
   const slot=document.querySelector('[data-slot="'+id+'"]');SR.vis=slot||null;
   if(slot&&SR.cv.parentNode!==slot){slot.append(SR.cv);showroomResize()}
   if(id==='menu'||id==='gar')showroomSet([{d:prof.d,name:prof.name||'Du',me:true}]);
-  if(id==='start')showroomSet([{d:prof.d,name:prof.name||'Fahrer',me:true,label:true}]);
+  if(id==='start')showroomSet([{d:prof.d,name:'',me:true}]);
   if(id==='lobby'){lobbyKey='';renderLobby()}
 }
 
@@ -1525,9 +1522,6 @@ cv.addEventListener('pointerdown',()=>cv.focus());
  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01){vp.content=base+',minimum-scale=1';setTimeout(()=>vp.content=base,300)}});
 }
 // start screen: car with your name, then fire up the engine
-$('sname').value=prof.name;
-$('sname').addEventListener('input',()=>{prof.name=cleanName($('sname').value);store.set('name',prof.name);$('name').value=prof.name;clearTimeout(SR.nt);SR.nt=setTimeout(()=>{if(cur==='start')showroomSet([{d:prof.d,name:prof.name||'Fahrer',me:true,label:true}])},250)});
-$('sname').addEventListener('keydown',e=>{if(e.key==='Enter')$('bengine').click()});
 $('bengine').onclick=()=>{if($('s-start').classList.contains('go'))return;audioInit();sfx('ignite');SR.rev=1.7;$('s-start').classList.add('go');
   setTimeout(()=>{$('s-start').classList.remove('go');show(afterStart)},1700)};
 init3D();initShowroom();resize();applySettings();toMenu();show('start');initRoom();requestAnimationFrame(frame);
