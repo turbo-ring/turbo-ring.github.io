@@ -2369,7 +2369,7 @@ function storyMenu(){if(S.mode!=='demo'){S.paused=false;lights(-1);$('cd').textC
     const st=it.p!=null?(ST.parts[it.p]?'done':'cur'):it.ch<ST.ch?'done':it.ch===ST.ch?'cur':'lock';
     b.className='st-node '+st+(it.p!=null?' part':'')+(i===stSel?' sel':'');b.style.left=IPOS[i][0]+'%';b.style.top=IPOS[i][1]+'%';
     const t=it.p!=null?'Teil '+'ABC'[it.p]+' · '+c.parts[it.p]:c.t,sub=it.p!=null?(ST.parts[it.p]?'Geschafft':'Rennen '+'ABC'[it.p]):c.s;
-    b.innerHTML='<span class="disc">'+(it.p!=null?(ST.parts[it.p]?'✓':'1'+'ABC'[it.p]):it.ch===4?'🏆':it.ch+1)+'</span><span class="lab"><b>'+t+'</b><small>'+sub+'</small>'+(it.p==null&&it.ch<=ST.ch?'<span class="stars">'+'★'.repeat(ST.stars[it.ch])+'☆'.repeat(3-ST.stars[it.ch])+'</span>':'')+'</span>';
+    b.innerHTML='<span class="disc">'+(it.p!=null?(ST.parts[it.p]?'✓':'1'+'ABC'[it.p]):it.ch===4?'🏆':it.ch+1)+'</span><span class="lab"><b>'+t+'</b>'+(it.p==null&&it.ch<=ST.ch?'<span class="stars">'+'★'.repeat(ST.stars[it.ch])+'<i style="opacity:.28;font-style:normal">'+'★'.repeat(3-ST.stars[it.ch])+'</i></span>':'')+'</span>';
     if(st==='lock'){b.disabled=true;b.setAttribute('aria-label',c.t+', noch gesperrt')}else b.onclick=()=>{stSel=i;storyMenu()};box.append(b)});
   const it=STI[stSel],c=CHAP[it.ch];$('st-pic').style.background=SPORT[c.who].bg;$('st-pic').innerHTML=portrait(c.who,true);
   $('st-t').textContent=it.p!=null?'Kapitel 1 · Teil '+'ABC'[it.p]+': '+c.parts[it.p]:'Kapitel '+(it.ch+1)+' · '+c.t;$('st-d').textContent=it.ch===1?c.goal+' Nur die besten drei bekommen einen festen Platz.':c.goal;
