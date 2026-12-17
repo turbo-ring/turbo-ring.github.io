@@ -271,8 +271,11 @@ tr.me td{background:#fff6cc}
 .tr-w i:nth-child(2n){animation-delay:.15s}.tr-w i:nth-child(3n){animation-delay:.3s}@keyframes trw{to{height:17px}}
 .tr-k{font:700 11px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.15em;opacity:.7;margin-left:auto;white-space:nowrap}
 .tr-t{padding:6px 14px 14px;font:600 17px/1.35 Barlow,sans-serif;min-height:2.7em}
-#radio{position:absolute;left:50%;top:86px;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-20px);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;z-index:5}
+#radio{position:absolute;left:50%;top:112px;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-20px);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;z-index:5}
 #radio.on{transform:translate(-50%,0);opacity:1}
+#cam{transition:opacity .2s}body:has(#radio.on) #cam{opacity:0;pointer-events:none}
+#s-res .card{max-height:calc(100dvh - 20px);overflow:auto}#rbtn{position:sticky;bottom:-22px;background:var(--paper);padding:8px 0 4px}
+@media(max-height:520px){#s-res .card{padding:14px 18px}#s-res h2{font-size:24px;margin-bottom:4px}#rtab td{padding-top:3px;padding-bottom:3px}#rbtn{bottom:-14px}}
 #copbar{position:absolute;left:50%;top:auto;bottom:118px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(10,11,15,.85);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
 #copbar.on{display:flex}#copst{font:700 13px Barlow,sans-serif;font-style:normal;white-space:nowrap}#copbar.lost{background:rgba(16,90,40,.88)}#copbar span{width:150px;height:10px;border-radius:9px;background:#2a2d35;overflow:hidden}
 #copbar i{display:block;height:100%;width:var(--h,0%);background:linear-gradient(90deg,#2f6bff,#ff2b2b)}#copbar.hot{animation:cph .4s infinite alternate}@keyframes cph{to{box-shadow:0 0 0 3px #ff2b2b}}
@@ -534,7 +537,7 @@ const TRACKS=[
  {name:'Alpenpass',reg:'alps',desc:'Verschneite Kehren zwischen hohen Gipfeln.',hw:70,pol:{rx:1700,ry:1300,h:[[4,.15,.4],[3,.1,2.2],[6,.05,1]]}},
  {name:'Canyon',reg:'canyon',desc:'Rote Felsen, heiße Geraden, harte Kurven.',hw:76,pol:{rx:2000,ry:1150,h:[[2,.2,2.4],[5,.08,.7],[3,.07,1.6]]}}
 ,
- {name:'Rost-Arena',reg:'arena',story:1,desc:'Sandoval in einer verrosteten Arena.',hw:88,pol:{rx:1200,ry:780,h:[[2,.1,.4],[3,.06,1.3]]}},
+ {name:'Rost-Arena',reg:'arena',story:1,desc:'Sandbahn in einer verrosteten Arena.',hw:88,pol:{rx:1200,ry:780,h:[[2,.1,.4],[3,.06,1.3]]}},
  {name:'Hafenviertel bei Nacht',reg:'city',night:1,story:1,desc:'Illegale Straßenrennen zwischen Lagerhallen.',hw:76,pol:{rx:1650,ry:1050,h:[[3,.12,.8],[2,.1,2.1],[5,.04,.3]]}},
  {name:'R1-Übungsstrecke',reg:'practice',story:1,bare:1,desc:'Testgelände der R1, ohne Tribünen.',hw:84,pol:{rx:1500,ry:950,h:[[2,.12,.6],[3,.07,2.2]]}},
  {name:'R1-Grand-Prix-Arena',reg:'stadium',eve:1,story:1,desc:'Das große Finale unter Flutlicht.',hw:90,pol:{rx:1150,ry:760,h:[[2,.1,.3],[3,.05,1.7]]}},
@@ -1989,13 +1992,13 @@ function renderRes(){
   if(cur!=='res')return;
   const st=standings(),tb=$('rtab');tb.textContent='';
   st.forEach((x,i)=>{const tr=document.createElement('tr');if(x.me)tr.className='me';
-    [String(i+1),x.name+(x.me?' (du)':''),x.fin?fmt(x.fin):'fährt noch …'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tb.append(tr)});
+    [String(i+1),x.name+(x.me&&x.name!=='Du'?' (du)':''),x.fin?fmt(x.fin):'fährt noch …'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tb.append(tr)});
   const p=st.findIndex(x=>x.me)+1;$('rt').textContent=p===1?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
   if(S.story){const R=storyResult(),o=S.story;S.storyRes=R;if(o.kind==='chase')tb.textContent='';$('rt').textContent=o.kind==='chase'?(o.busted?'Gefasst!':'Entkommen!'):o.kind==='trial'?(R.ok?'Rocco geschlagen!':'Zu langsam'):o.kind==='r3'?'Platz '+p+' im R3-Feld':R.ok?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
     $('rnote').textContent=(R.ok?'Geschafft':'Nicht geschafft')+(R.stars&&R.ok?' · '+'★'.repeat(R.stars)+'☆'.repeat(3-R.stars):'')+' · Deine beste Runde: '+fmt(S.me.best);
     const bx=$('rbtn');if(bx.dataset.k==='story'+R.ok)return;bx.dataset.k='story'+R.ok;bx.textContent='';radioClear();
     const mk=(t,f,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=()=>{bx.dataset.k='';f()};bx.append(b)};
-    mk(R.ok?'Weiter ▸':'Story ansehen',()=>storyAfter(S.storyRes),true);if(!R.ok)mk('Nochmal versuchen',()=>storyRace(o.ch,o.step));mk('Zur Story',()=>{stSel=o.ch;storyMenu()});return}
+    mk(R.ok?'Weiter ▸':'Story ansehen',()=>storyAfter(S.storyRes),true);if(!R.ok)mk('Nochmal versuchen',()=>storyRace(o.ch,o.step));mk('Zur Story',()=>{if(R.ok)storyAfter(S.storyRes,true);else{stSel=o.ch===0?o.step:o.ch+2;storyMenu()}});return}
   $('rnote').textContent='Deine beste Runde: '+fmt(S.me.best)+(S.mode==='solo'?' · Gegner: '+DIFF[S.diff].name:'')+(S.unlocked?' · Neu: Die Gold-Edition ist jetzt in der Garage freigeschaltet!':'')+(S.unlockedNeon?' · Unter 55 Sekunden! Der Neon-Racer ist jetzt freigeschaltet!':'')+(S.mode!=='demo'&&prof.best[TRACKS[S.ti].name]?' · Rekord hier: '+fmt(prof.best[TRACKS[S.ti].name]):'');
   const bx=$('rbtn');if(bx.dataset.k===S.mode+MP.host)return;bx.dataset.k=S.mode+MP.host;bx.textContent='';
   const mk=(t,f,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=f;bx.append(b)};
@@ -2304,17 +2307,15 @@ const DLG={
  c1s0:[['kid','Die Rost-Arena. Sand, Rost und Leute, die alles riskieren.'],['oma','Ich hab mir ein Funkgerät vom Nachbarn geliehen. Ich hör dich, mein Junge!'],['kid','Oma … okay. Drei Siege, dann kennt mich hier jeder.']],
  c1w2:[['oma','Zwei von drei! Nur noch ein Teil, dann haben wir es geschafft.']],
  c1s1:[['oma','Einer gewonnen! Die Leute auf der Tribüne rufen schon deinen Namen.'],['kid','Noch zwei. Die anderen fahren jetzt härter.']],
- c1s2:[['kid','Letztes Rennen. Da oben sitzt ein Mann im R3-Teamjacke.'],['oma','Dann zeig ihm, wofür wir den ganzen Schrott gesammelt haben.']],
+ c1s2:[['kid','Letztes Rennen. Da oben sitzt ein Mann in R3-Teamjacke.'],['oma','Dann zeig ihm, wofür wir den ganzen Schrott gesammelt haben.']],
  c1end:[['brandt','Du bist also der Junge mit der Schrottkarre. Nicht schlecht für Sand.'],['kid','Wer sind Sie?'],['brandt','Harald Brandt. Trainer der R3. Sonntag fährst du ein Rennen bei uns mit. Ein einziges. Enttäusch mich nicht.']],
- c2s0:[['brandt','Hör zu. Das ist kein Sandkasten. Die Jungs in den blauen Autos fahren seit sie sechs sind.'],['kid','Ich bin bereit, Coach.'],['brandt','Damit das klar ist: Nur die besten drei bekommen einen garantierten Platz in der R3. Alle anderen fahren nächste Saison wieder auf dem Schrottplatz.'],['kid','Dann werde ich eben unter die ersten drei fahren.'],['brandt','Kommst du ins Ziel, reden wir. Mehr erwarte ich nicht.']],
+ c2s0:[['brandt','Hör zu. Das ist kein Sandkasten. Die Jungs in den blauen Autos fahren, seit sie sechs sind.'],['kid','Ich bin bereit, Coach.'],['brandt','Damit das klar ist: Nur die besten drei bekommen einen garantierten Platz in der R3. Alle anderen fahren nächste Saison wieder auf dem Schrottplatz.'],['kid','Dann werde ich eben unter die ersten drei fahren.'],['brandt','Kommst du ins Ziel, reden wir. Mehr erwarte ich nicht.']],
  c2end:[['brandt','Platz {P}. Sauber gefahren, das gebe ich zu.'],['kid','Und? Krieg ich den Platz im Team?'],['brandt','Nein. Der Platz geht an Leon. Sein Vater bezahlt die Reifen für die halbe Saison.'],['kid','Das ist nicht fair!'],['brandt','Fair? Talent ist nett. Disziplin und Geld gewinnen Rennen. Du hast keins von beidem. Geh nach Hause, Kleiner.']],
  c3s0:[['kid','Kein Team. Kein Geld. Aber nachts in der Neustadt fahren sie um Ruhm. Und um Startgeld.'],['kid','Die Strecke ist mit Gittern abgesperrt, mitten zwischen den Hochhäusern. Sieht fast aus wie ein echtes Rennen.'],['kid','Wer hier gewinnt, über den reden alle. Vielleicht hört es ja doch jemand.']],
- c3s1:[['kid','Zweites Rennen heute Nacht. Diesmal mitten durch die Neustadt, zwischen den Hochhäusern.'],['kid','Die Strecke ist mit Gittern abgesperrt. Sieht fast aus wie ein echtes Rennen.']],
- c3s2:[['rocco','Gut abgehängt. Ich hab dich die ganze Nacht beobachtet.'],['kid','Wer bist du?'],['rocco','Einer, der früher selbst schnell war. Ein Rennen noch. Gewinn es, dann reden wir in meiner Werkstatt.']],
  c3end:[['rocco','Gut abgehängt. Ich hab dich die ganze Nacht beobachtet.'],['kid','Wer bist du?'],['rocco','Rocco Falk. Vielleicht hast du den Namen mal gehört.'],['kid','Der Blitz? Dreifacher R1-Champion? Ich hab dein Poster über dem Bett!'],['rocco','Das Poster ist alt. Ich auch. Aber ich weiß, wie man gewinnt. Komm morgen auf den Alpenpass.']],
  c4s0:[['rocco','Hier oben hab ich meine Bestzeit gefahren. Mein Geist fährt sie für dich nochmal.'],['kid','Und wenn ich ihn schlage?'],['rocco','Dann melde ich dich fürs R1-Finale an. Mit meinem alten Startplatz.']],
  c4end:[['rocco','Hm. Schneller als ich damals. Ich glaub es kaum.'],['vex','Rocco Falk schickt einen Schrottplatz-Jungen ins Finale? Wie rührend.'],['kid','Wer war das?'],['rocco','Viktor Valentin. Sie nennen ihn Vex. Er hat den Titel zwei Jahre in Folge geholt. Gewöhn dich an seine Stimme.']],
- c5s0:[['vex','Schön, dass du es auf die Startaufstellung geschafft hast, Schrottkönig. Genieß die Aussicht auf mein Heck.'],['kid','Wir sehen uns im Ziel, Vex.'],['rocco','Lass dich nicht reizen. Deine Linie, dein Tempo. Der Titel ist nur fünf Runden entfernt.']],
+ c5s0:[['vex','Schön, dass du es in die Startaufstellung geschafft hast, Schrottkönig. Genieß die Aussicht auf mein Heck.'],['kid','Wir sehen uns im Ziel, Vex.'],['rocco','Lass dich nicht reizen. Deine Linie, dein Tempo. Der Titel ist nur fünf Runden entfernt.']],
  c5end:[['vex','Das … das war Glück. Nächstes Jahr hol ich ihn mir zurück.'],['rocco','Das war kein Glück. Das war ein Champion.'],['brandt','Ich hab mich geirrt, Junge. Falls du je in die R3 willst, die Tür steht offen.'],['kid','Danke, Coach. Aber ich hab schon ein Team.'],['oma','Ich hab alles im Radio gehört! Ultra Turbo Racer! Opa wäre so stolz.'],['kid','Das ist für dich, Oma. Und für jeden, der mit Schrott angefangen hat.']],
  fail:{scrap:[['oma','Nicht aufgeben, mein Junge. Dein Opa hat auch nicht jedes Rennen gewonnen.']],street:[['kid','Verdammt. So wird das nichts. Nochmal.']],chase:[['cop','Fahrzeug gestoppt. Fahrer festgenommen.'],['rocco','Zu langsam. Nochmal, und diesmal bleib nicht stehen.']],trial:[['rocco','Knapp daneben ist auch daneben. Nochmal.']],final:[['vex','Wie erwartet. Zurück zum Schrottplatz.'],['rocco','Kopf hoch. Wir starten nochmal.']]}
 };
@@ -2358,7 +2359,7 @@ let stSel=0;
 const STI=[{ch:0,p:0},{ch:0,p:1},{ch:0,p:2},{ch:1},{ch:2},{ch:3},{ch:4}],IPOS=[[8,16],[8,50],[8,84],[31,50],[52,74],[73,28],[93,54]];
 const partsDone=()=>ST.parts.reduce((a,b)=>a+b,0);
 function stDefault(){return ST.ch===0?Math.max(0,ST.parts.indexOf(0)):Math.min(ST.ch,4)+2}
-function storyMenu(){const box=$('st-nodes');box.textContent='';const tot=ST.stars.reduce((a,b)=>a+b,0);
+function storyMenu(){if(S.mode!=='demo'){S.paused=false;lights(-1);$('cd').textContent='';startRace(Math.floor(Math.random()*5),'demo')}const box=$('st-nodes');box.textContent='';const tot=ST.stars.reduce((a,b)=>a+b,0);
   $('st-bar').style.width=Math.round(Math.min(ST.ch,5)/5*100)+'%';$('st-prog').textContent=tot+' von 15 Sternen · '+Math.min(ST.ch,5)+' von 5 Kapiteln geschafft';
   $('st-sub').textContent=ST.ch>=5?'Du bist Ultra Turbo Racer! Spiel jedes Kapitel nochmal, um alle Sterne zu holen.':ST.ch===0?'Kapitel 1 · '+partsDone()+' von 3 Teilen geschafft':'Kapitel '+(ST.ch+1)+' von 5 · '+CHAP[ST.ch].t;
   // the road: three branches of chapter 1 join at chapter 2, then one road to the final
@@ -2411,7 +2412,7 @@ function storyResult(){const o=S.story,c=CHAP[o.ch];const st=standings(),p=st.fi
   else if(o.kind==='chase'){ok=!o.busted&&!!(S.chase&&S.chase.escaped);stars=ok?3:0}
   else if(o.kind==='trial'){const g=S.cars.find(x=>x.bot&&x.bot.ghost);ok=S.me.fin>0&&(!g.fin||S.me.fin<g.fin);stars=ok?(g.fin?(g.fin-S.me.fin>3?3:g.fin-S.me.fin>1.2?2:1):3):0}
   return{ok,stars,p}}
-function storyAfter(res){const o=S.story,ch=o.ch,c=CHAP[ch],replay=ch<ST.ch;
+function storyAfter(res,quiet){const o=S.story,ch=o.ch,c=CHAP[ch],replay=ch<ST.ch,talk=(k,cb,v)=>quiet?cb():window.talk(k,cb,v);
   if(!res.ok){const k=o.kind;TK.title='Kapitel '+(ch+1)+' · '+c.t;talk(DLG.fail[k]||DLG.fail.street,storyMenu);return}
   if(c.parts){const was=ST.parts[o.step];ST.parts[o.step]=1;const n=partsDone();ST.stars[0]=Math.max(ST.stars[0],n);const first=ST.ch===0&&n===3;if(first){ST.ch=1;ST.step=0}stSave();
     TK.title='Kapitel 1 · Teil '+'ABC'[o.step]+' geschafft';const k=first?'c1end':was?null:n===1?'c1s1':n===2?'c1w2':null;stSel=stDefault();if(k)talk(k,storyMenu);else storyMenu();return}
@@ -2421,7 +2422,7 @@ function storyAfter(res){const o=S.story,ch=o.ch,c=CHAP[ch],replay=ch<ST.ch;
   else ST.stars[ch]=Math.max(ST.stars[ch],res.stars);
   if(c.steps>1)ST.stars[ch]=Math.max(ST.stars[ch],3);
   const first=!replay&&ST.ch===ch;if(first){ST.ch=ch+1;ST.step=0}stSave();
-  TK.title='Kapitel '+(ch+1)+' geschafft';talk('c'+(ch+1)+'end',()=>{if(first&&ch===4)champion();else{stSel=Math.min(ST.ch,4);storyMenu()}},{P:res.p})}
+  TK.title='Kapitel '+(ch+1)+' geschafft';talk('c'+(ch+1)+'end',()=>{if(first&&ch===4)champion();else{stSel=stDefault();storyMenu()}},{P:res.p})}
 function champion(){$('uname').textContent='Ultra Turbo Racer';$('uuse').style.display='none';$('uok').textContent='Weiter';document.querySelector('#s-unl .u-kick').textContent='Storymodus geschafft';UNL.p=null;UNL.key=null;const e=$('s-unl');e.classList.remove('neon','ufo','go');$('udesc').textContent='Vom Schrottplatz an die Spitze der R1. Du hast den Storymodus geschafft!';
   $('ufx').textContent='';for(let i=0;i<60;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.setProperty('--dx',(Math.random()*30-15)+'vw');c.style.setProperty('--r',(Math.random()*1440-720)+'deg');c.style.animationDuration=(2.6+Math.random()*2.6)+'s';c.style.animationDelay=(1+Math.random()*3)+'s';$('ufx').append(c)}
   SR.hue=0.13;SR.lit=0;show('unl');requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('go')));setTimeout(()=>{SR.rev=1.4;sfx('ignite')},700);setTimeout(()=>sfx('fanfare'),1150)}
@@ -2441,7 +2442,7 @@ function unlShow(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('go')));
   setTimeout(()=>{if(cur!=='unl')return;SR.rev=1.4;sfx('ignite')},700);setTimeout(()=>{if(cur==='unl')sfx('fanfare')},1150);
 }
-function unlDone(use){if(!UNL.p){$('uuse').style.display='';$('uok').textContent='Später';document.querySelector('#s-unl .u-kick').textContent='Exklusiv freigeschaltet';stSel=4;storyMenu();return}store.set(UNL.key,1);if(use){prof.d=sanD(Object.assign({},prof.d,UNL.p.d));saveProf();toast(UNL.p.name+' ausgewählt')}show('menu')}
+function unlDone(use){if(!UNL.p){$('uuse').style.display='';$('uok').textContent='Später';document.querySelector('#s-unl .u-kick').textContent='Exklusiv freigeschaltet';stSel=6;storyMenu();return}store.set(UNL.key,1);if(use){prof.d=sanD(Object.assign({},prof.d,UNL.p.d));saveProf();toast(UNL.p.name+' ausgewählt')}show('menu')}
 $('uok').onclick=()=>unlDone(false);
 $('bfr').onclick=()=>{const o=$('s-menu').classList.toggle('fr');$('bfr').setAttribute('aria-expanded',o)};
 // fullscreen: real fullscreen where the browser allows it (desktop, Android, iPad); on iPhone, explain the home-screen web app
