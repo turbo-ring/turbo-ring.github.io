@@ -146,6 +146,31 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 .num{display:flex;gap:8px;align-items:center}.num input{width:90px;text-align:center}
 .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tr{background:#f2f3f5;color:var(--ink);border-radius:14px;padding:8px;text-align:left;display:grid;gap:4px;border:3px solid transparent;min-height:0}
+#s-track .card.ts{width:min(1060px,100%);padding:20px 22px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;max-height:calc(100dvh - 24px)}
+.ts-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.ts-top h2{margin:0}.ts-top .ghost{min-height:42px;padding:6px 18px}
+.ts-main{display:grid;grid-template-columns:minmax(230px,310px) minmax(0,1fr);gap:18px;min-height:0}
+.ts-list{display:grid;gap:8px;align-content:start;overflow:auto;min-height:0;padding:3px;margin:-3px}
+.ts-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:12px;background:#f2f3f5;color:var(--ink);text-align:left;padding:6px 12px 6px 6px;border-radius:14px;border:3px solid transparent;min-height:64px;box-shadow:none;font-weight:400}
+.ts-row canvas{width:76px;height:50px;border-radius:9px;display:block}
+.ts-row b{display:block;font:800 17px Barlow,sans-serif;line-height:1.15}.ts-row small{display:block;font:600 13px Barlow,sans-serif;color:#5a5f6a}
+.ts-row em{font:800 13px Barlow,sans-serif;font-style:normal;color:#8a8f99;white-space:nowrap}.ts-row em.rec{color:#8a6200}
+.ts-row.sel{background:#fff6cc;border-color:var(--ink)}.ts-row:hover{background:#e8eaee}.ts-row.sel:hover{background:#fff1b0}
+.ts-det{display:grid;gap:12px;align-content:start;min-width:0;overflow:auto;min-height:0}
+.ts-mapw{position:relative}#ts-map{width:100%;height:clamp(140px,34vh,320px);border-radius:14px;display:block;background:#1b1d22}
+.ts-reg{position:absolute;left:10px;top:10px;background:rgba(10,11,15,.8);color:#fff;font:800 13px Barlow,sans-serif;padding:4px 11px;border-radius:99px}
+.ts-txt h3{font-size:26px}.ts-txt p{margin:4px 0 8px;color:#3d4048}
+.ts-chips{display:flex;flex-wrap:wrap;gap:6px}.ts-chips span{background:#eef0f3;border-radius:99px;padding:5px 11px;font:800 14px Barlow,sans-serif}.ts-chips span.gold{background:#ffeaa0}
+.ts-ai b{display:block;margin-bottom:6px}.ts-ai .note{margin:6px 0 0}
+.ts-go{width:100%;min-height:56px;font-size:21px}
+@media(max-height:560px){#s-track{padding:8px}#s-track .card.ts{padding:12px 14px;gap:8px;max-height:calc(100dvh - 16px)}.ts-top h2{font-size:22px}.ts-top .ghost{min-height:36px;padding:4px 14px;font-size:15px}
+  .ts-main{gap:12px;grid-template-columns:minmax(200px,250px) minmax(0,1fr)}.ts-row{min-height:50px;grid-template-columns:60px minmax(0,1fr) auto;gap:8px;padding:4px 8px 4px 4px}.ts-row canvas{width:60px;height:40px}.ts-row b{font-size:15px}.ts-row small{font-size:12px}
+  .ts-det{gap:8px}#ts-map{height:30vh}.ts-txt h3{font-size:20px}.ts-txt p{display:none}.ts-chips span{font-size:12px;padding:3px 9px}.ts-ai b{display:none}.ts-ai .note{display:none}.ts-ai .opts button{min-height:38px}.ts-go{min-height:46px;font-size:18px}}
+@media(max-width:640px){#s-track .card.ts{padding:14px;gap:10px}.ts-top h2{font-size:26px}
+  .ts-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
+  .ts-list{grid-auto-flow:column;grid-auto-columns:214px;overflow-x:auto;overflow-y:hidden;padding:3px 3px 6px}
+  .ts-row{grid-template-columns:56px minmax(0,1fr);column-gap:8px;row-gap:0;min-height:0;padding:6px 10px 6px 6px}.ts-row canvas{width:56px;height:38px;grid-row:span 2}
+  .ts-row b{font-size:15px}.ts-row small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ts-row em{grid-column:2;font-size:12px}.ts-row em:not(.rec){display:none}
+  #ts-map{height:clamp(120px,calc(100vh - 530px),230px);height:clamp(120px,calc(100dvh - 530px),230px)}.ts-txt h3{font-size:22px}.ts-go{position:sticky;bottom:0;z-index:2}.ts-go::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}}
 .tr.sel{border-color:var(--ink);background:#fff6cc}
 .tr canvas{width:100%;aspect-ratio:3/2;border-radius:8px;display:block}
 .tr b{font-size:16px}.tr span{font-size:13px;font-weight:500;color:#444}
@@ -261,7 +286,7 @@ tr.me td{background:#fff6cc}
  .st-node.part{width:70px}.st-node.part .lab{display:none}.st-node.part .disc{width:38px;height:38px;font-size:14px}
  .st-det{left:10px;right:10px;bottom:10px;grid-template-columns:1fr 190px;gap:8px}.st-card{grid-template-columns:60px 1fr;padding:8px 10px;gap:10px}#st-pic{width:60px;height:72px}.st-card h2{font-size:16px}.st-card p{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#st-tags{display:none}#st-go{min-height:48px;font-size:16px}.st-go .row button{min-height:38px;font-size:13px}}
 /* team radio, style A */
-.tr{display:grid;grid-template-columns:88px 1fr;background:rgba(10,11,15,.92);border-radius:6px 22px 22px 6px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5);border-left:6px solid var(--c,#ffd21f);color:#fff;text-align:left}
+.rbx{display:grid;grid-template-columns:88px 1fr;background:rgba(10,11,15,.92);border-radius:6px 22px 22px 6px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5);border-left:6px solid var(--c,#ffd21f);color:#fff;text-align:left}
 .tr-pic{position:relative;min-height:96px}.tr-pic svg{position:absolute;inset:0;width:100%;height:100%}
 .tr-h{display:flex;align-items:center;gap:10px;padding:10px 14px 0}
 .tr-live{width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;animation:trb 1s infinite}
@@ -283,10 +308,10 @@ tr.me td{background:#fff6cc}
 #s-talk{background:linear-gradient(180deg,rgba(6,7,10,.55),rgba(6,7,10,.92))}
 #tk-kick{justify-self:start}
 #s-talk .tk-wrap{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));display:grid;gap:12px}
-#tk-list{display:grid;gap:10px}#tk-list .tr{width:92%;animation:tki .3s ease-out}#tk-list .tr.me{justify-self:end}
-#tk-list .tr:not(:last-child){opacity:.55}@keyframes tki{from{transform:translateY(16px);opacity:0}}
+#tk-list{display:grid;gap:10px}#tk-list .rbx{width:92%;animation:tki .3s ease-out}#tk-list .rbx.me{justify-self:end}
+#tk-list .rbx:not(:last-child){opacity:.55}@keyframes tki{from{transform:translateY(16px);opacity:0}}
 .tk-b{display:flex;justify-content:flex-end;gap:10px}.tk-b .ghost{background:rgba(14,15,19,.8);color:#fff;border-color:rgba(255,255,255,.4)}
-@media(max-height:520px){#tk-list .tr:not(:last-child){display:none}#s-talk .tk-wrap{bottom:10px}}
+@media(max-height:520px){#tk-list .rbx:not(:last-child){display:none}#s-talk .tk-wrap{bottom:10px}}
 </style>
 </head>
 <body>
@@ -308,7 +333,7 @@ tr.me td{background:#fff6cc}
   <div id="lights"><i></i><i></i><i></i></div>
   <div id="cd"></div>
   <div id="toast"></div>
-  <div id="radio" class="tr" aria-live="polite"></div>
+  <div id="radio" class="rbx" aria-live="polite"></div>
   <div id="copbar"><b>🚨 Polizei</b><span><i></i></span><em id="copst"></em></div>
 
   <div class="pad" id="padl">
@@ -408,13 +433,17 @@ tr.me td{background:#fff6cc}
 </section>
 
 <section class="scr" id="s-track">
-  <div class="card col" style="width:min(860px,100%)">
-    <h2>Strecke wählen</h2>
-    <div class="tracks" id="trsolo"></div>
-    <b>KI-Gegner</b>
-    <div class="opts diff" id="diffs"></div>
-    <p class="note" id="diffn" style="margin:0"></p>
-    <div class="row"><button class="pri" id="bgo" type="button">Los geht's</button><button class="ghost" data-back type="button">Zurück</button></div>
+  <div class="card ts">
+    <div class="ts-top"><h2>Strecke wählen</h2><button class="ghost" data-back type="button">Zurück</button></div>
+    <div class="ts-main">
+      <div class="ts-list" id="trsolo" aria-label="Strecken"></div>
+      <div class="ts-det">
+        <div class="ts-mapw"><canvas id="ts-map" aria-hidden="true"></canvas><span class="ts-reg" id="ts-reg"></span></div>
+        <div class="ts-txt"><h3 id="ts-name"></h3><p id="ts-desc"></p><div class="ts-chips" id="ts-chips"></div></div>
+        <div class="ts-ai"><b>KI-Gegner</b><div class="opts diff" id="diffs"></div><p class="note" id="diffn"></p></div>
+        <button class="pri ts-go" id="bgo" type="button">Los geht's ▸</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1918,7 +1947,34 @@ function trackCards(box,sel,onPick){
     g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,300,26);g.fillStyle='#fff';g.font='800 15px Barlow,sans-serif';g.fillText('Länge '+(t.N*STEP/1000*0.45).toFixed(1)+' km',8,18);if(prof.best[t.name]){g.textAlign='right';g.fillStyle=prof.best[t.name]<55?'#22e3ff':'#ffd21f';g.fillText('Rekord '+fmt(prof.best[t.name]),292,18);g.textAlign='left'}
     const n=document.createElement('b');n.textContent=t.name;const d=document.createElement('span');d.textContent=t.desc;b.append(c,n,d);box.append(b)});
 }
-$('bsolo').onclick=()=>{saveName();const pick=i=>{selSolo=i;trackCards($('trsolo'),selSolo,pick)};pick(selSolo);show('track')};
+// track screen: list on the left, big map and facts of the chosen track on the right
+const REGN={city:'🏙️ Stadt',coast:'🌊 Küste',forest:'🌲 Wald',alps:'🏔️ Berge',canyon:'🏜️ Canyon'};
+function trkStats(t){build(t);if(t._st)return t._st;const th=1/650;let n=0,inC=false;for(let j=0;j<t.N;j++){const c=Math.abs(t.k[j])>th;if(c&&!inC)n++;inC=c}
+  if(n>1&&Math.abs(t.k[0])>th&&Math.abs(t.k[t.N-1])>th)n--;return t._st={km:(t.N*STEP/1000*0.45).toFixed(1).replace('.',','),corners:n}}
+function trackMap(cv,t,big){const W=cv.width,H=cv.height,g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=t.R.bg;g.fillRect(0,0,W,H);
+  if(t.R.sea){g.fillStyle='#2a8fc9';g.fillRect(0,H*0.9,W,H*0.1)}
+  const s=trackShape(t,W,H,big?Math.min(W,H)*0.08:6);g.setTransform(s.sc,0,0,s.sc,s.ox,s.oy);g.lineJoin='round';g.lineCap='round';
+  g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=t.hw*2+110;g.stroke(t.path);
+  g.strokeStyle='#d62828';g.lineWidth=t.hw*2+50;g.stroke(t.path);if(big){g.setLineDash([46,46]);g.strokeStyle='#ffffff';g.stroke(t.path);g.setLineDash([])}
+  g.strokeStyle='#44464c';g.lineWidth=t.hw*2;g.stroke(t.path);
+  if(big){g.setLineDash([60,70]);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(5,1.6/s.sc);g.stroke(t.path);g.setLineDash([])}
+  const a=t.ang[0],q=t.hw/3;g.save();g.translate(t.xs[0],t.ys[0]);g.rotate(a);for(let r=0;r<2;r++)for(let k=-3;k<3;k++){g.fillStyle=(r+k)%2?'#ffffff':'#111111';g.fillRect(-q+r*q,k*q,q,q)}g.restore();
+  if(big){const i=Math.floor(t.N*0.07),b=t.ang[i],L=t.hw*1.3;g.save();g.translate(t.xs[i],t.ys[i]);g.rotate(b);g.fillStyle='#ffd21f';g.strokeStyle='#111';g.lineWidth=Math.max(6,2/s.sc);g.beginPath();g.moveTo(L,0);g.lineTo(-L*0.6,-L*0.7);g.lineTo(-L*0.25,0);g.lineTo(-L*0.6,L*0.7);g.closePath();g.stroke();g.fill();g.restore()}
+  g.setTransform(1,0,0,1,0,0)}
+function trackSel(){const box=$('trsolo'),sx=box.scrollLeft,sy=box.scrollTop;box.textContent='';
+  TRACKS.forEach((t,i)=>{if(t.story)return;const st=trkStats(t),b=document.createElement('button');b.type='button';b.className='ts-row'+(i===selSolo?' sel':'');b.setAttribute('aria-pressed',i===selSolo?'true':'false');
+    const c=document.createElement('canvas');c.width=152;c.height=100;trackMap(c,t,false);
+    const tx=document.createElement('div'),nb=document.createElement('b'),sm=document.createElement('small');nb.textContent=t.name;sm.textContent=(REGN[t.reg]||'')+' · '+st.km+' km';tx.append(nb,sm);
+    const e=document.createElement('em'),bt=prof.best[t.name];e.textContent=bt?'🏆 '+fmt(bt):'–';if(bt)e.className='rec';
+    b.append(c,tx,e);b.onclick=()=>{selSolo=i;trackSel()};box.append(b)});
+  box.scrollLeft=sx;box.scrollTop=sy;const se=box.querySelector('.sel');if(se){const o=box.getBoundingClientRect(),r=se.getBoundingClientRect();
+    if(r.left<o.left)box.scrollLeft-=o.left-r.left+6;else if(r.right>o.right)box.scrollLeft+=r.right-o.right+6;if(r.top<o.top)box.scrollTop-=o.top-r.top+6;else if(r.bottom>o.bottom)box.scrollTop+=r.bottom-o.bottom+6}
+  const t=TRACKS[selSolo],st=trkStats(t),bt=prof.best[t.name],ch=$('ts-chips');$('ts-name').textContent=t.name;$('ts-desc').textContent=t.desc;$('ts-reg').textContent=REGN[t.reg]||'';ch.textContent='';
+  for(const [txt,cls] of [['📏 '+st.km+' km'],['↪️ '+st.corners+' Kurven'],['🔁 3 Runden'],[bt?'🏆 Rekord '+fmt(bt):'🏆 Noch kein Rekord',bt?'gold':'']]){const sp=document.createElement('span');sp.textContent=txt;if(cls)sp.className=cls;ch.append(sp)}
+  requestAnimationFrame(tsMap)}
+function tsMap(){const cv=$('ts-map');if(!cv.clientWidth)return;const k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(cv.clientWidth*k);cv.height=Math.round(cv.clientHeight*k);trackMap(cv,TRACKS[selSolo],true)}
+addEventListener('resize',()=>{if(cur==='track')tsMap()});
+$('bsolo').onclick=()=>{saveName();show('track');trackSel()};
 $('bgo').onclick=()=>startRace(selSolo,'solo',0);
 const DIFFN={leicht:'Gemütliche Gegner, die auch mal vom Gas gehen und auf dich warten.',mittel:'Faire Gegner, die saubere Linien fahren und Items gezielt einsetzen.',schwer:'Profis: Ideallinie, spätes Bremsen, Bananen ausweichen und kein Mitleid.'};
 function diffUI(){const box=$('diffs');box.textContent='';for(const k in DIFF){const b=document.createElement('button');b.type='button';b.className=(prof.set.diff===k?'sel ':'')+'d-'+k;b.textContent=DIFF[k].name;b.onclick=()=>{prof.set.diff=k;saveProf();diffUI()};box.append(b)}$('diffn').textContent=DIFFN[prof.set.diff]||''}
@@ -2399,7 +2455,7 @@ function talk(key,done,vars){const L=(Array.isArray(key)?key:DLG[key]||[]).map(l
 function talkNext(){const box=$('tk-list');
   const last=box.lastElementChild;if(last){const t=last.querySelector('.tr-t');if(t&&t._ty&&t.textContent.length<t._full.length){clearInterval(t._ty);t.textContent=t._full;return}}
   if(TK.i>=TK.L.length){const d=TK.done;TK.done=null;d&&d();return}
-  const l=TK.L[TK.i++],el=document.createElement('div');el.className='tr '+(l[0]==='kid'?'me':'');el.style.setProperty('--c',SPORT[l[0]].c);el.innerHTML=radioHTML(l[0]);box.append(el);
+  const l=TK.L[TK.i++],el=document.createElement('div');el.className='rbx '+(l[0]==='kid'?'me':'');el.style.setProperty('--c',SPORT[l[0]].c);el.innerHTML=radioHTML(l[0]);box.append(el);
   while(box.children.length>3)box.firstElementChild.remove();
   sfx('radio');typeInto(el.querySelector('.tr-t'),l[1]);$('tk-next').textContent=TK.i>=TK.L.length?'Weiter ▸':'Nächste ▸'}
 $('tk-next').onclick=talkNext;$('s-talk').addEventListener('click',e=>{if(e.target.closest('button'))return;talkNext()});
