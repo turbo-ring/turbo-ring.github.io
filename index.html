@@ -125,6 +125,17 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts button{background:#eef0f3;color:var(--ink);min-height:44px;padding:8px 14px;font-size:15px}
 .opts button.sel{background:var(--ink);color:#fff}
+.keys{display:flex;flex-direction:column;gap:8px}.krow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kbind{min-width:150px;min-height:44px;background:#101114;color:#fff;border-radius:10px;border-bottom:4px solid #000;font:800 15px Barlow,sans-serif;letter-spacing:.04em}
+.kbind.wait{background:var(--yel);color:var(--ink);animation:kbl .8s infinite}@keyframes kbl{50%{opacity:.55}}
+.kdef{align-self:flex-start;background:#eef0f3;color:var(--ink);min-height:40px;padding:6px 12px;font-size:14px}
+#keyhint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:10px;pointer-events:none}
+#keyhint div{display:flex;align-items:center;gap:7px;background:rgba(10,10,14,.6);border-radius:10px;padding:5px 10px 5px 5px;color:#fff;font:700 13px Barlow,sans-serif}
+#keyhint kbd{background:#f1f3f6;color:#15171b;border-radius:6px;border-bottom:3px solid #8a9099;padding:2px 8px;font:800 13px Barlow,sans-serif;transition:transform .06s}
+#keyhint div.dn kbd{background:var(--yel);transform:translateY(2px);border-bottom-width:1px}
+#hud.kbd #keyhint{display:flex}
+.kcap{position:absolute;top:calc(-14px*var(--ks));left:50%;transform:translateX(-50%);background:#f1f3f6;color:#15171b;border-radius:5px;border-bottom:2px solid #8a9099;padding:1px 6px;font:800 calc(10px*var(--ks)) Barlow,sans-serif;white-space:nowrap;display:none}
+#hud.kbd .kcap{display:block}#khb,#kitem{overflow:visible!important}#kitem{position:relative}
 #gprev{position:absolute;left:10px;right:10px;bottom:10px;display:none;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:rgba(10,10,14,.82);color:#fff;border-radius:12px;padding:8px 12px;z-index:2}
 #gskip{position:absolute;right:10px;top:10px;z-index:2;display:none;pointer-events:none;background:rgba(10,10,14,.7);color:#fff;font:800 13px Barlow,sans-serif;padding:6px 12px;border-radius:999px}#gskip.on{display:block}
 #gprev.on{display:grid}@media(max-width:560px){#gprev{top:6px;bottom:auto;left:6px;right:6px;padding:6px 8px;gap:1px 8px}#gprev b{font-size:13px}#gprev span{font-size:11px;line-height:1.25}#gprev button{min-height:30px;padding:4px 8px;font-size:12px}}#gprev b{font-size:16px}#gprev span{grid-column:1;font-size:13px;color:#c9ccd3}#gprev button{grid-row:1/3;grid-column:2;min-height:38px;padding:6px 12px;font-size:14px}
@@ -358,9 +369,10 @@ tr.me td{background:#fff6cc}
     <button class="k" id="kleft" type="button" aria-label="Links lenken"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 20 22 50l30 30M80 20 50 50l30 30"/></svg></button>
     <button class="k" id="kright" type="button" aria-label="Rechts lenken"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M48 20l30 30-30 30M20 20l30 30-30 30"/></svg></button>
   </div>
-  <div class="pad" id="padc"><button class="k" id="kitem" type="button" aria-label="Item benutzen"><canvas id="icv" width="96" height="96"></canvas><small id="iname">kein Item</small></button></div>
+  <div class="pad" id="padc"><button class="k" id="kitem" type="button" aria-label="Item benutzen"><canvas id="icv" width="96" height="96"></canvas><small id="iname">kein Item</small><span class="kcap" id="kitk"></span></button></div>
+  <div id="keyhint"><div id="khi"><kbd id="khik">Leertaste</kbd>Item</div><div id="khd"><kbd id="khdk">Shift links</kbd>Drift</div></div>
   <div class="pad" id="padr">
-    <button class="k" id="khb" type="button" aria-label="Handbremse ziehen (Drift)"><i></i><b>DRIFT</b></button>
+    <button class="k" id="khb" type="button" aria-label="Handbremse ziehen (Drift)"><i></i><b>DRIFT</b><span class="kcap" id="khbk"></span></button>
     <button class="k pedal" id="kdown" type="button" aria-label="Bremsen"><b>BREMSE</b></button>
     <button class="k pedal" id="kup" type="button" aria-label="Gas geben"><b>GAS</b></button>
   </div>
@@ -564,7 +576,7 @@ const GAR=[
 
 /* ================= profile & settings ================= */
 const prof={wins:num(store.get('wins',0),0),neon:num(store.get('neon',0),0),ufo:num(store.get('ufo',0),0),best:store.get('best',{})||{},name:store.get('name',''),d:sanD(store.get('design',{b:store.get('b',0)})),
-  set:Object.assign({cam:'chase',ks:1,touch:'on',sound:true,q:'hoch',diff:'mittel',laps:3},store.get('settings',{}))};
+  set:Object.assign({cam:'chase',ks:1,touch:'on',sound:true,q:'hoch',diff:'mittel',laps:3,kItem:'Space',kHb:'ShiftLeft'},store.get('settings',{}))};
 // Gold paint belongs to the Gold-Edition: locked until the first win, so the gold car can't be rebuilt by hand
 const GOLDC=15;function goldGuard(d){if(!prof.wins){if(d.c===GOLDC)d.c=2;if(d.c2===GOLDC)d.c2=2}return d}
 if(!prof.wins&&(prof.d.c===GOLDC||prof.d.c2===GOLDC)){goldGuard(prof.d);store.set('design',prof.d)}
@@ -764,18 +776,29 @@ function startRace(ti,mode,slot,opt){
 
 /* ================= input ================= */
 const K={up:0,down:0,left:0,right:0,hb:0},PD={up:0,down:0,left:0,right:0,hb:0};
-const keymap={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'hb',KeyH:'hb'};
+const keymap={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+// keys for item and handbrake are chosen in the settings; these stay fixed
+const KFIX=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyC','Escape'];
+const KN={Space:'Leertaste',ShiftLeft:'Shift links',ShiftRight:'Shift rechts',ControlLeft:'Strg links',ControlRight:'Strg rechts',AltLeft:'Alt',AltRight:'Alt Gr',Enter:'Enter',Tab:'Tab',Backspace:'Rücktaste',CapsLock:'Feststelltaste',MetaLeft:'Cmd links',MetaRight:'Cmd rechts',Backquote:'^',Minus:'ß',Equal:'´',BracketLeft:'Ü',BracketRight:'+',Semicolon:'Ö',Quote:'Ä',Backslash:'#',Comma:',',Period:'.',Slash:'-',IntlBackslash:'<',Insert:'Einfg',Delete:'Entf',Home:'Pos1',End:'Ende',PageUp:'Bild auf',PageDown:'Bild ab'};
+const keyName=c=>KN[c]||(/^Key[A-Z]$/.test(c)?c.slice(3):/^Digit\d$/.test(c)?c.slice(5):/^Numpad/.test(c)?'Num '+c.slice(6):c);
+let rebind=null,kErr='';
+addEventListener('keydown',e=>{if(!rebind)return;e.preventDefault();e.stopImmediatePropagation();const what=rebind;rebind=null;
+  if(e.code==='Escape'){settings();return}
+  if(KFIX.includes(e.code)){kErr=keyName(e.code)+' ist schon fest belegt. Bitte eine andere Taste nehmen.';settings();kErr='';return}
+  const other=what==='kItem'?'kHb':'kItem';if(prof.set[other]===e.code)prof.set[other]=prof.set[what];
+  prof.set[what]=e.code;saveProf();settings();keyHints()},true);
 let wantItem=false;
 addEventListener('keydown',e=>{
   audioInit();
   if(e.target.tagName==='INPUT')return;
   const k=keymap[e.code];if(k){K[k]=1;e.preventDefault()}
   const racing=S.mode!=='demo'&&$('hud').classList.contains('on');
-  if((e.code==='Space'||e.code==='KeyE'||e.code==='ShiftRight')&&racing){e.preventDefault();if(!e.repeat)wantItem=true}
+  if(e.code===prof.set.kHb){K.hb=1;if(racing)e.preventDefault()}
+  if(e.code===prof.set.kItem&&racing){e.preventDefault();if(!e.repeat)wantItem=true;$('khi').classList.add('dn');setTimeout(()=>$('khi').classList.remove('dn'),180)}
   if(e.code==='KeyC'&&racing&&!e.repeat)cycleCam();
   if(e.code==='Escape'&&racing)togglePause();
 });
-addEventListener('keyup',e=>{const k=keymap[e.code];if(k){K[k]=0;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=keymap[e.code];if(k){K[k]=0;e.preventDefault()}if(e.code===prof.set.kHb)K.hb=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 addEventListener('pointerdown',()=>audioInit(),{capture:true});
 ['up','down','left','right','hb'].forEach(k=>{
@@ -1223,7 +1246,7 @@ function hud(){
   const lit=Math.round((S.phase==='count'&&m.thr?0.5+Math.random()*0.4:fr)*12);[...rpmEl.children].forEach((e,i)=>e.classList.toggle('on',i<lit));
   if(hud.it!==m.item){hud.it=m.item;const g=$('icv').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);if(m.item){g.translate(48,48);g.scale(2.2,2.2);itemIcon(g,m.item)}
     $('iname').textContent=m.item?INAME[m.item]:'kein Item';$('kitem').classList.toggle('has',!!m.item)}
-  const pi=playerInput();['up','down','left','right','hb'].forEach(k=>$('k'+k).classList.toggle('dn',!!pi[k]));
+  const pi=playerInput();['up','down','left','right','hb'].forEach(k=>$('k'+k).classList.toggle('dn',!!pi[k]));$('khd').classList.toggle('dn',!!K.hb);
   $('vign').style.opacity=m.boost>0?1:0;
 }
 function frame(ts){
@@ -2522,18 +2545,28 @@ function settings(){
   row('Bildschirmtasten anzeigen',['An','Aus'],'touch',['on','off']);
   row('Sound',['An','Aus'],'sound',[true,false],()=>{if(prof.set.sound)audioInit()});
   row('Grafik',['Hoch','Schnell'],'q',['hoch','schnell'],()=>{resize();if(R3.ok&&S.T)world3D(S.T)});
+  {const h=document.createElement('b');h.textContent='Tastatur';const o=document.createElement('div');o.className='keys';
+   for(const [key,lab] of [['kItem','Fähigkeit (Item) benutzen'],['kHb','Handbremse (Drift)']]){const r=document.createElement('div');r.className='krow';const l=document.createElement('span');l.textContent=lab;
+     const x=document.createElement('button');x.type='button';x.className='kbind'+(rebind===key?' wait':'');x.textContent=rebind===key?'Taste drücken …':keyName(prof.set[key]);
+     x.onclick=()=>{rebind=key;settings()};r.append(l,x);o.append(r)}
+   const d=document.createElement('button');d.type='button';d.className='kdef';d.textContent='Standard (Leertaste und Shift links)';d.onclick=()=>{rebind=null;prof.set.kItem='Space';prof.set.kHb='ShiftLeft';saveProf();settings();keyHints()};
+   const n=document.createElement('p');n.className='note';n.style.margin='0';if(kErr)n.style.color='#d8370f';n.textContent=kErr||'Auf eine Taste klicken und dann die neue Taste drücken. Fest belegt: Pfeiltasten und W A S D zum Fahren, C für die Kamera, Esc für Pause.';
+   o.append(d,n);b.append(h,o)}
   const pv=document.createElement('div');pv.className='row';pv.style.marginTop='12px';
   ['◀','▶','▲','▼'].forEach(t=>{const k=document.createElement('span');k.className='k';k.style.background='#101114';k.textContent=t;pv.append(k)});b.append(pv);
 }
-function applySettings(){document.documentElement.style.setProperty('--ks',prof.set.ks);$('hud').classList.toggle('notouch',prof.set.touch==='off');applyView()}
-$('bset').onclick=()=>{setBack='menu';settings();show('set')};
-$('bpset').onclick=()=>{setBack='pause';settings();show('set')};
+// keyboard hints in the race HUD: only on devices with a mouse or trackpad
+function keyHints(){const a=keyName(prof.set.kItem),h=keyName(prof.set.kHb);$('khik').textContent=a;$('khdk').textContent=h;$('kitk').textContent=a;$('khbk').textContent=h;
+  $('hud').classList.toggle('kbd',matchMedia('(any-pointer: fine)').matches)}
+function applySettings(){keyHints();document.documentElement.style.setProperty('--ks',prof.set.ks);$('hud').classList.toggle('notouch',prof.set.touch==='off');applyView()}
+$('bset').onclick=()=>{setBack='menu';rebind=null;settings();show('set')};
+$('bpset').onclick=()=>{setBack='pause';rebind=null;settings();show('set')};
 $('bsetok').onclick=()=>show(setBack==='pause'?'pause':'menu');
 // pause
 function togglePause(){
   if(cur==='res')return;
   if(cur==='pause'||cur==='set'){S.paused=false;show(null);cv.focus()}
-  else{S.paused=true;$('pnote').textContent=(S.mode==='mp'?'Im Mehrspieler läuft das Rennen weiter. ':'')+'Steuerung: Pfeiltasten oder W A S D, Shift links oder H für die Handbremse (Drift), Leertaste für Items, C wechselt die Kamera, Esc pausiert.';show('pause')}
+  else{S.paused=true;$('pnote').textContent=(S.mode==='mp'?'Im Mehrspieler läuft das Rennen weiter. ':'')+'Steuerung: Pfeiltasten oder W A S D, '+keyName(prof.set.kHb)+' für die Handbremse (Drift), '+keyName(prof.set.kItem)+' für Items, C wechselt die Kamera, Esc pausiert. Die Tasten änderst du in den Einstellungen.';show('pause')}
 }
 $('pause').onclick=togglePause;$('bres').onclick=togglePause;
 $('bquit').onclick=async()=>{S.paused=false;if(S.mode==='mp'){MP.inRace=false;await leaveRoom()}toMenu()};
