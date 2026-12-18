@@ -120,6 +120,10 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
  #s-menu .m-acc>.col{display:none!important}#s-menu .m-acc .acct{display:block}
  #s-menu .m-acc.open{position:fixed;inset:10px 12px auto auto;width:min(340px,calc(100vw - 24px));padding:12px;background:#15161b!important;color:#fff;border-radius:16px}
  #s-menu .m-acc.open>.col.cur{display:grid!important}#s-menu .m-acc.open .acct{justify-self:end;margin-bottom:6px}}
+#s-menu .m-acc .lnk{background:none;border:0;padding:2px 0;min-height:0;justify-self:start;font:600 14px Barlow,sans-serif;text-decoration:underline;color:inherit;opacity:.85;cursor:pointer;box-shadow:none}
+#s-menu .m-acc .rcode{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-align:center;padding:12px 8px;border-radius:12px;background:#15161b;color:#ffd84a;border:2px dashed rgba(255,216,74,.6);user-select:all}
+#s-menu .m-acc .warn{color:#c2410c;font-weight:700}
+@media(max-width:760px),(max-height:520px){#s-menu .m-acc .note.keep{display:block!important}#s-menu .m-acc .warn{color:#fdba74}}
 #s-menu .acct{display:none;min-height:42px;padding:6px 16px;border-radius:999px;background:#15161b;color:#fff;border:1px solid rgba(255,255,255,.35);font-size:15px}
 @media(max-width:600px) and (orientation:portrait){#s-menu.on{grid-template-columns:1fr;grid-template-areas:"title" "acc" "modes" "gar";grid-template-rows:auto}}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -432,12 +436,38 @@ tr.me td{background:#fff6cc}
       <input id="apass" type="password" maxlength="64" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)" aria-label="Passwort">
       <p class="err" id="aerr" style="margin:0"></p>
       <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button class="pri" id="blogin" type="button">Anmelden</button><button id="bsignup" type="button">Konto erstellen</button></div>
+      <button class="lnk" id="bforgot" type="button">Passwort vergessen?</button>
       <p class="note" style="margin:0">Speichert freigeschaltete Autos, Siege und Rekorde auf allen Geräten.</p>
+    </div>
+    <div id="acc-rec" class="col" style="display:none">
+      <b class="ph">Passwort zurücksetzen</b>
+      <input id="rname" maxlength="14" autocomplete="username" placeholder="Kontoname" aria-label="Kontoname">
+      <input id="rcode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Rettungscode, z. B. ABCD-EFGH-JKMN" aria-label="Rettungscode">
+      <input id="rpass" type="password" maxlength="64" autocomplete="new-password" placeholder="Neues Passwort (mind. 6 Zeichen)" aria-label="Neues Passwort">
+      <p class="err" id="rerr" style="margin:0"></p>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button class="pri" id="breset" type="button">Zurücksetzen</button><button class="ghost" id="brecback" type="button">Zurück</button></div>
+      <p class="note" style="margin:0">Den Rettungscode hast du beim Erstellen deines Kontos bekommen. Angemeldet kannst du jederzeit einen neuen erstellen.</p>
     </div>
     <div id="acc-in" class="col" style="display:none">
       <b class="ph" id="ainfo"></b>
       <p class="note" id="astat" style="margin:0"></p>
+      <p class="note warn keep" id="arwarn" style="margin:0;display:none">⚠️ Du hast noch keinen Rettungscode. Ohne ihn kannst du ein vergessenes Passwort nicht zurücksetzen.</p>
       <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button id="bsync" type="button">Speichern</button><button class="ghost" id="blogout" type="button">Abmelden</button></div>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button id="bpwchg" type="button">🔒 Passwort ändern</button><button id="bnewcode" type="button">🔑 Rettungscode</button></div>
+    </div>
+    <div id="acc-pw" class="col" style="display:none">
+      <b class="ph">Passwort ändern</b>
+      <input id="ppass" type="password" maxlength="64" autocomplete="new-password" placeholder="Neues Passwort (mind. 6 Zeichen)" aria-label="Neues Passwort">
+      <input id="ppass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Neues Passwort wiederholen" aria-label="Neues Passwort wiederholen">
+      <p class="err" id="perr" style="margin:0"></p>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button class="pri" id="bpwsave" type="button">Speichern</button><button class="ghost" id="bpwback" type="button">Zurück</button></div>
+    </div>
+    <div id="acc-code" class="col" style="display:none">
+      <b class="ph">Dein Rettungscode</b>
+      <div class="rcode" id="rcshow"></div>
+      <p class="note keep" style="margin:0">Schreib ihn auf oder mach ein Foto. Mit ihm kannst du dein Passwort zurücksetzen, wenn du es vergisst. Er wird nur jetzt angezeigt.</p>
+      <p class="err" id="cerr" style="margin:0"></p>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr"><button id="bcopy" type="button">📋 Kopieren</button><button class="pri" id="bcodeok" type="button">Aufgeschrieben</button></div>
     </div>
   </div>
   <div class="m-modes panel">
@@ -2778,18 +2808,52 @@ async function accAuth(signup){if(ACC.busy)return;const n=$('aname').value.trim(
   ACC.busy=true;$('aerr').textContent=signup?'Konto wird erstellt …':'Anmelden …';
   try{const j=signup?await sb('/auth/v1/signup',{method:'POST',body:{email:accEmail(n),password:pw,data:{name:n}}}):await sb('/auth/v1/token?grant_type=password',{method:'POST',body:{email:accEmail(n),password:pw}});
     if(!j.access_token)throw new Error('Keine Sitzung erhalten. Ist "Confirm email" in Supabase aus?');
-    accSession(j,n);$('apass').value='';if(!prof.name){prof.name=cleanName(n);store.set('name',prof.name);$('name').value=prof.name}
-    await accPull();await accPush();$('aerr').textContent='';toast(signup?'Konto erstellt':'Angemeldet');accUI()}
+    accSession(j,n);$('apass').value='';ACC.hasCode=null;if(!prof.name){prof.name=cleanName(n);store.set('name',prof.name);$('name').value=prof.name}
+    await accPull();await accPush();$('aerr').textContent='';toast(signup?'Konto erstellt':'Angemeldet');accUI();
+    if(signup)rcNew().catch(()=>{ACC.hasCode=false;accUI()});else rcCheck()}
   catch(e){$('aerr').textContent=accErr(e)}finally{ACC.busy=false}}
 $('acct').onclick=()=>$('acct').parentNode.classList.toggle('open');
-function accUI(){const on=!!ACC.s;$('acc-out').style.display=on?'none':'';$('acc-in').style.display=on?'':'none';$('acc-out').classList.toggle('cur',!on);$('acc-in').classList.toggle('cur',on);$('accttx').textContent=on?ACC.s.name:'Anmelden';
+// password reset without e-mail: every account gets a recovery code ("Rettungscode"); the server keeps only a bcrypt hash
+const RC_AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function rcMake(){const b=new Uint8Array(12);crypto.getRandomValues(b);let c='';for(let i=0;i<12;i++){c+=RC_AB[b[i]%RC_AB.length];if(i%4===3&&i<11)c+='-'}return c}
+async function rcNew(){const code=rcMake(),tok=await accToken();await sb('/rest/v1/rpc/set_recovery_code',{method:'POST',tok,body:{p_code:code.replace(/-/g,'')}});ACC.hasCode=true;ACC.code=code;ACC.view='code';$('cerr').textContent='';accUI()}
+async function rcCheck(){try{const tok=await accToken();ACC.hasCode=!!(await sb('/rest/v1/rpc/has_recovery_code',{method:'POST',tok,body:{}}))}catch(e){ACC.hasCode=null}accUI()}
+function accView(v){ACC.view=v;['aerr','rerr','perr'].forEach(i=>$(i).textContent='');accUI()}
+function accUI(){const on=!!ACC.s;let v=ACC.view||'';if(on&&!['pw','code'].includes(v))v='in';if(!on&&v!=='rec')v='out';
+  for(const k of ['out','rec','in','pw','code']){const e=$('acc-'+k);e.style.display=k===v?'':'none';e.classList.toggle('cur',k===v)}
+  $('accttx').textContent=on?ACC.s.name:'Anmelden';
+  if(v==='code')$('rcshow').textContent=ACC.code||'';
+  $('arwarn').style.display=on&&ACC.hasCode===false?'':'none';
   if(on){$('ainfo').textContent='👤 '+ACC.s.name;
     $('astat').textContent=ACC.err?'Speichern hat zuletzt nicht geklappt: '+accErr(ACC.err):ACC.last?'Zuletzt gespeichert um '+new Date(ACC.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.':'Wird automatisch nach jedem Rennen und jeder Änderung in der Garage gespeichert.'}}
 $('blogin').onclick=()=>accAuth(false);$('bsignup').onclick=()=>accAuth(true);
 $('apass').addEventListener('keydown',e=>{if(e.key==='Enter')accAuth(false)});
 $('bsync').onclick=()=>{ACC.err=null;accPush().then(()=>{toast('Gespeichert');accUI()}).catch(e=>{ACC.err=e.message;accUI()})};
-$('blogout').onclick=()=>{ACC.s=null;store.set('acct',null);accUI();toast('Abgemeldet')};
-accUI();if(ACC.s&&accReady())accPull().then(()=>{accUI();accPush()}).catch(()=>{});
+$('blogout').onclick=()=>{ACC.s=null;ACC.hasCode=null;store.set('acct',null);accView('out');toast('Abgemeldet')};
+$('bforgot').onclick=()=>{$('rname').value=$('aname').value.trim();accView('rec');$($('rname').value?'rcode':'rname').focus()};
+$('brecback').onclick=()=>accView('out');
+async function accReset(){if(ACC.busy)return;const n=$('rname').value.trim(),c=$('rcode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),pw=$('rpass').value,E=$('rerr');
+  if(!/^[A-Za-z0-9_-]{3,14}$/.test(n)){E.textContent='Gib deinen Kontonamen ein.';return}
+  if(c.length!==12){E.textContent='Der Rettungscode hat 12 Zeichen, z. B. ABCD-EFGH-JKMN.';return}
+  if(pw.length<6){E.textContent='Das neue Passwort braucht mindestens 6 Zeichen.';return}
+  ACC.busy=true;E.textContent='Passwort wird zurückgesetzt …';let r;
+  try{r=await sb('/rest/v1/rpc/reset_password_with_code',{method:'POST',body:{p_name:n,p_code:c,p_new:pw}})}catch(e){ACC.busy=false;E.textContent=accErr(e);return}
+  ACC.busy=false;
+  if(r!=='ok'){E.textContent=r==='nocode'?'Für dieses Konto gibt es keinen Rettungscode. Dann kann nur der Betreiber des Spiels das Passwort zurücksetzen.':r==='locked'?'Zu viele falsche Versuche. Warte 15 Minuten und versuch es dann noch einmal.':r==='weak'?'Das neue Passwort braucht mindestens 6 Zeichen.':'Kontoname oder Rettungscode stimmt nicht.';return}
+  $('rcode').value='';$('rpass').value='';$('aname').value=n;$('apass').value=pw;ACC.view='out';accUI();toast('Neues Passwort gespeichert');await accAuth(false)}
+$('breset').onclick=accReset;$('rpass').addEventListener('keydown',e=>{if(e.key==='Enter')accReset()});
+$('bpwchg').onclick=()=>{$('ppass').value=$('ppass2').value='';accView('pw');$('ppass').focus()};
+$('bpwback').onclick=()=>accView('in');
+async function accPwSave(){if(ACC.busy)return;const a=$('ppass').value,b=$('ppass2').value,E=$('perr');
+  if(a.length<6){E.textContent='Das neue Passwort braucht mindestens 6 Zeichen.';return}if(a!==b){E.textContent='Die beiden Passwörter sind nicht gleich.';return}
+  ACC.busy=true;E.textContent='Wird gespeichert …';
+  try{const tok=await accToken();await sb('/auth/v1/user',{method:'PUT',tok,body:{password:a}});$('ppass').value=$('ppass2').value='';accView('in');toast('Passwort geändert')}
+  catch(e){E.textContent=/same|different/i.test(e.message)?'Das ist schon dein Passwort. Nimm ein anderes.':accErr(e)}finally{ACC.busy=false}}
+$('bpwsave').onclick=accPwSave;$('ppass2').addEventListener('keydown',e=>{if(e.key==='Enter')accPwSave()});
+$('bnewcode').onclick=()=>{const B=$('bnewcode');if(ACC.hasCode&&!B.dataset.sure){B.dataset.sure=1;B.textContent='Neu? Alter gilt dann nicht mehr';setTimeout(()=>{delete B.dataset.sure;B.textContent='🔑 Rettungscode'},4000);return}delete B.dataset.sure;B.textContent='🔑 Rettungscode';rcNew().catch(e=>{ACC.err=null;toast('Rettungscode: '+accErr(e))})};
+$('bcopy').onclick=()=>{const c=ACC.code||'';(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('Kopiert')).catch(()=>{$('cerr').textContent='Kopieren ging nicht. Schreib ihn bitte ab.'})};
+$('bcodeok').onclick=()=>{ACC.code=null;accView('in')};
+accUI();if(ACC.s&&accReady()){accPull().then(()=>{accUI();accPush()}).catch(()=>{});rcCheck()}
 /* ================= open city (police mission) ================= */
 // streets on a square grid: street k runs along x=ox+k*p (and y=oy+k*p), w wide; blocks sit between them
 function gridSetup(t){const G=t.grid;if(G.ready)return G;G.ox=0;G.oy=0;G.ready=1;
