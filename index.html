@@ -450,7 +450,7 @@ tr.me td{background:#fff6cc}
   <div class="m-modes panel">
     <label class="col" style="gap:4px"><b>Dein Fahrername</b><input id="name" maxlength="14" autocomplete="off" placeholder="z. B. Bene"></label>
     <button class="mode story" id="bstory" type="button"><span class="mi">🏆</span><span><b>Storymodus</b><small>Vom Schrottplatz in die R1</small></span><span class="new">NEU</span></button>
-    <button class="mode pri" id="bsolo" type="button"><span class="mi">🏁</span><span><b>Allein fahren</b><small>Gegen KI-Gegner, 3 Stufen</small></span></button>
+    <button class="mode pri" id="bsolo" type="button"><span class="mi">🏁</span><span><b>Allein fahren</b><small>Gegen KI-Gegner, 4 Stufen</small></span></button>
     <button class="mode" id="bfr" type="button" aria-expanded="false"><span class="mi">👥</span><span><b>Freunde</b><small>Rennen erstellen oder mit Code beitreten</small></span><span class="chev">▾</span></button>
     <div id="frsub"><button id="bhost" type="button" disabled>➕ Rennen erstellen</button><button id="bjoin" type="button" disabled>🔑 Mit Code beitreten</button></div>
     <p class="note" id="mpnote" style="margin:0">Mehrspieler wird verbunden …</p>
@@ -1562,6 +1562,7 @@ function terrH(T,x,y,d){
   if(R.dune)h*=0.55+0.45*Math.abs(Math.sin(x*0.0021+Math.sin(y*0.0013)*2.2));
   return Math.max(0,h);
 }
+const VROCK=['#4a3a33','#3a2d29','#5c463b','#2e2421','#6a5044','#43342e'].map(v=>new THREE.Color(v));
 function terrain3D(T){
   const R=T.R,[x0,y0,x1,y1]=T.box,cx=(x0+x1)/2,cy=(y0+y1)/2,q=prof.set.q==='hoch',n=q?150:90,size=17000,cell=size/n;
   if(R.lake&&!T.lake){let best=null;for(let k=0;k<40;k++){const a=k*2.39,rr=(k%8)*120,lx=cx+Math.cos(a)*rr,ly=cy+Math.sin(a)*rr,d=trackDist(T,lx,ly);const de=T.egg?Math.hypot(lx-T.egg.cx,ly-T.egg.cy)-T.egg.r-120:1e9;if(d>700&&de>160&&(!best||d>best[3]))best=[lx,ly,Math.min(520,d-380,de),d]}T.lake=best||[0,0,0]}
@@ -1569,6 +1570,7 @@ function terrain3D(T){
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=cx-size/2+i*cell,y=cy-size/2+j*cell,d=trackDist(T,x,y),h=terrH(T,x,y,d),e=R.hill?h/R.hill:0;
     pos.push(x,h,y);uv.push(x/220,y/220);
     if(R.terr){c.copy(bands[Math.floor(h/R.terr+0.3)%bands.length]);if(h<8)c.copy(cb)}
+    else if(T.reg==='volcano'){const nz=Math.sin(x*0.0041+Math.sin(y*0.003)*2)+Math.sin(y*0.0057-x*0.002);c.copy(VROCK[Math.floor(Math.abs(h*0.045+nz*1.6))%VROCK.length]);if(e<0.08)c.lerp(cb,0.6)}
     else if(T.reg==='alps'){c.copy(cb).lerp(ch,sstep(e*2.2));if(e>0.45)c.lerp(ct,sstep((e-0.45)*4))}
     else{c.copy(cb).lerp(ch,sstep(e*1.8));if(e>0.6)c.lerp(ct,sstep((e-0.6)*3))}
     if(T.nc&&ncIn(T,x,y,-60))c.set('#2b2d33');
@@ -2124,7 +2126,7 @@ function car3D(d,env){
       const st=new THREE.Mesh(new THREE.TorusGeometry(2,0.35,6,18),cf);st.position.set(1.2,y0+9,-4.6);st.rotation.set(0.5,Math.PI/2,0);body.add(st);
       K.B(0.5,4.6,19,mG,3.6,y0+10,0,0,0,0.35);K.B(0.9,0.9,20,chr,4.4,y0+12.2,0);K.both(sd=>K.B(0.9,5.4,0.9,chr,3.6,y0+9.8,sd*9.6,0,0,0.35));
       K.B(1.4,1.6,22.8,chr,26.4,y0+1.4,0);K.B(1.4,1.6,22.8,chr,-26.8,y0+1.4,0);K.both(sd=>{CY(1.6,1.6,0.8,mL,25.3,y0+5,sd*6.6,0,0,Math.PI/2);CY(1,1,0.8,mT,-26.1,y0+5,sd*6.6,0,0,Math.PI/2)});
-      const sb=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshStandardMaterial({map:storyBoard(),roughness:0.4,metalness:0.1}));sb.scale.set(3.6,0.7,15);sb.rotation.order='YXZ';sb.rotation.set(Math.PI/2-0.65,0,0);sb.position.set(-18,y0+11,3);body.add(sb);
+      const sb=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshStandardMaterial({map:storyBoard(),emissiveMap:storyBoard(),emissive:'#ffffff',emissiveIntensity:0.35,roughness:0.4,metalness:0.1}));sb.scale.set(3.6,0.7,15);sb.rotation.order='YXZ';sb.rotation.set(Math.PI/2-0.65,0,0);sb.position.set(-18,y0+11,3);body.add(sb);
       wr=4.8;ww=3.8;len=54;wid=24;rearX=-27;top=y0+13;wheels=[[15.5,-10.2],[15.5,10.2],[-15,-10.2],[-15,10.2]];G.userData.eye=[-4,y0+9.6,-4.6];G.userData.roofY=y0+8;G.userData.roofX=-6}
     else{const y0=2.2,wR=5.4,FZ=11.3,FW=6.6;
       // Hyperion: low endurance prototype; central tub, separate wheel fenders with real arch openings, bubble canopy, shark fin into the rear wing
@@ -2641,7 +2643,7 @@ function raceReward(place,ok,storyStars){if(S.rewarded||S.mode==='demo')return n
   return S.reward={co,xp,b}}
 function rewardShow(){const e=$('rrew'),r=S.reward;e.style.display=r?'':'none';if(!r)return;const k=r.co+':'+r.xp;if(e._k===k)return;e._k=k;e.innerHTML='<span>🪙 +'+r.co+' Münzen</span><span>⭐ +'+r.xp+' EP</span><small></small>';e.querySelector('small').textContent='Erfahrung für '+BODY[r.b]+' · Tuning in der Garage'}
 function tuneBuy(b,i){const u=tuneRec(b),s=u.n[i];if(s>=4)return;const ep=TUNE_EP[s],co=TUNE_CO[s];
-  if(u.xp<ep||prof.coins<co){toast(u.xp<ep?'Zu wenig Erfahrung: fahr mehr Rennen mit diesem Auto':'Zu wenig Münzen');return}
+  if(u.xp<ep||prof.coins<co){toast(u.xp<ep?'Zu wenig Erfahrung. Fahr mehr Rennen mit diesem Auto!':'Zu wenig Münzen');return}
   u.xp-=ep;prof.coins-=co;u.n[i]=s+1;saveTune();accSoon();sfx('pick');garage()}
 // buy stage 5 of branch i; if another branch has it, the first tap asks, the second resets that one (half of its price back) and buys the new one
 function tuneUlt(b,i){const u=tuneRec(b);if(u.n[i]<4||u.ult===i)return;const sw=u.ult>=0,back=sw?{ep:TUNE_U.ep/2,co:TUNE_U.co/2}:{ep:0,co:0};
@@ -3427,9 +3429,14 @@ function k2World(T,Wd,P,std,clear){
     const n=1400,sa=new Float32Array(n*3);for(let i=0;i<n;i++){const a=r()*6.283,e=0.15+r()*1.3;sa[i*3]=Math.cos(a)*Math.cos(e)*6600;sa[i*3+1]=Math.sin(e)*6600;sa[i*3+2]=Math.sin(a)*Math.cos(e)*6600}
     const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sa,3));R3.sky.add(new THREE.Points(sg,new THREE.PointsMaterial({color:'#ffffff',size:2,sizeAttenuation:false,fog:false,transparent:true,opacity:0.85,depthWrite:false})))}
   // ---------- Vulkanring: the volcano, lava fields, floodlights, palms on the shore ----------
-  if(T.reg==='volcano'){const vx=cx+300,vy=y0-2100,vh=1500;
-    const cone=new THREE.Mesh(new THREE.CylinderGeometry(260,2300,vh,28,6,true),new THREE.MeshStandardMaterial({color:'#5a4740',emissive:'#2a0a04',roughness:1,flatShading:true,fog:false}));cone.position.set(vx,vh/2-20,vy);Wd.add(cone);
-    {const p=cone.geometry.attributes.position;const rr=rng(3);for(let v=0;v<p.count;v++){const y=p.getY(v);if(y>vh/2-1)continue;const f=1+(rr()-0.5)*0.12;p.setX(v,p.getX(v)*f);p.setZ(v,p.getZ(v)*f)}cone.geometry.computeVertexNormals()}
+  if(T.reg==='volcano'){const vx=cx+300,vh=1500;let vy=y0-2100;while(trackDist(T,vx,vy)<2300*1.15+350)vy-=150; // keep the whole cone clear of the track
+    const cone=new THREE.Mesh(new THREE.CylinderGeometry(260,2300,vh,56,12,true).toNonIndexed(),new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,emissive:'#2a0a04',roughness:1,flatShading:true,fog:false}));cone.position.set(vx,vh/2-20,vy);Wd.add(cone);
+    // rocky flank: ridges, light and dark rock bands and sooty streaks so the slope never looks like a flat wall up close
+    {const g=cone.geometry,p=g.attributes.position,col=[],c=new THREE.Color(),key=(x,y,z)=>Math.round(x)+','+Math.round(y)+','+Math.round(z),off={},rr=rng(3);
+     for(let v=0;v<p.count;v++){const x=p.getX(v),y=p.getY(v),z=p.getZ(v),k=key(x,y,z);if(off[k]==null){const a=Math.atan2(z,x);off[k]=y>vh/2-1?1:1+(rr()-0.5)*0.1+Math.sin(a*9)*0.05+Math.sin(a*23+y*0.01)*0.025}const f=off[k];p.setX(v,x*f);p.setZ(v,z*f)}
+     for(let v=0;v<p.count;v+=3){const y=(p.getY(v)+p.getY(v+1)+p.getY(v+2))/3,a=Math.atan2(p.getZ(v),p.getX(v)),h=(y+vh/2)/vh,band=Math.sin(h*26+Math.sin(a*5)*2)*0.5+0.5,streak=Math.max(0,Math.sin(a*14))**6;
+       c.set(h>0.82?'#3a2c28':'#6b5248').multiplyScalar(0.72+band*0.38+(rr()-0.5)*0.16-streak*0.35);for(let q=0;q<3;q++)col.push(c.r,c.g,c.b)}
+     g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals()}
     const cr=new THREE.Mesh(new THREE.CircleGeometry(250,24),new THREE.MeshBasicMaterial({color:'#ff5a10'}));cr.rotation.x=-Math.PI/2;cr.position.set(vx,vh-30,vy);Wd.add(cr);glow(vx,vh+60,vy,1300,'#ff5010',0.8);
     // lava streams down the flank and pools beside the track
     const lt=texCanvas(64,256,(g,w,h)=>{g.fillStyle='#ff4a0a';g.fillRect(0,0,w,h);const rr=rng(8);for(let k=0;k<90;k++){g.fillStyle=rr()<0.5?'#ffb020':'#3a0d05';g.globalAlpha=0.6;g.beginPath();g.ellipse(rr()*w,rr()*h,4+rr()*12,8+rr()*20,0,0,7);g.fill()}g.globalAlpha=1});lt.wrapS=lt.wrapT=THREE.RepeatWrapping;lt.repeat.set(1,6);
@@ -3535,7 +3542,7 @@ const DLG={
  c8end:[['juna','Wie … von ganz hinten? Das hat noch niemand gegen mich geschafft.'],['kid','Nächstes Mal starten wir nebeneinander. Fair.'],['juna','Abgemacht. Und das mit der Startaufstellung … das war nicht meine Idee.'],['rocco','Dachte ich mir. Kronos spielt nicht sauber. Pass im Eis gut auf.']],
  c9s0:[['vex','Nordlicht-See. Nur du und ich, Kleiner. Eins gegen eins, auf blankem Eis.'],['rocco','Auf Eis früh bremsen, sanft lenken und … krrrz … die Kurve … krrrz …','jam'],['kid','Rocco? Ich hör dich kaum!'],['selma','Kronos-Technik. Euer Funk gehört heute uns. Viel Glück, Champion.']],
  c9end:[['vex','Du fährst auf Eis, als wärst du da geboren. Sogar ohne Funk.'],['rocco','So, Funk geht wieder. Was hab ich verpasst? … Du hast gewonnen? Ganz ohne mich?'],['oma','Ich hab dir Tee warm gehalten! Und die Leute vom See schenken dir ihren Eisbrecher.'],['vex','Kronos hat euren Funk gestört, oder? Davon … wusste ich nichts.']],
- c10s0:[['rocco','Vulkanring. Das Finale der Weltsaison. Fünf Runden, acht Autos, und der Wetterbericht sagt Regen.'],['rocco','Wenn es regnet, komm an die Box: das rote Feld links vor der Ziellinie. Langsam reinfahren, dann ziehen wir dir Regenreifen auf.'],['selma','Vex. Juna. Ihr wisst, was zu tun ist. Der Titel gehört Kronos.'],['juna','Ich fahre um den Sieg. Sonst nichts.'],['vex','…']],
+ c10s0:[['rocco','Vulkanring. Das Finale der Weltsaison. Sieben Runden, acht Autos, und der Wetterbericht sagt Regen.'],['rocco','Wenn es regnet, komm an die Box: das rote Feld links vor der Ziellinie. Langsam reinfahren, dann ziehen wir dir Regenreifen auf.'],['selma','Vex. Juna. Ihr wisst, was zu tun ist. Der Titel gehört Kronos.'],['juna','Ich fahre um den Sieg. Sonst nichts.'],['vex','…']],
  c10end:[['vex','Glückwunsch, Champion. Den Titel hast du dir verdient.'],['selma','Vex! Du solltest ihn blockieren! Das war dein Auftrag!'],['vex','Ich fahre Rennen, Selma. Keine Aufträge. Ab heute fahre ich für mich.'],['juna','Nächste Saison will ich in Roccos Team fahren. Wenn ihr mich nehmt.'],['rocco','Darüber reden wir. Erst wird gefeiert. Weltmeister!'],['oma','Zwei Titel! Opa hätte geweint vor Glück. Komm heim, mein Junge. Ich hab in seiner alten Garage etwas gefunden …']],
  fail:{cup:[['rocco','Kein Podium. Kopf hoch, wir fahren nochmal.']],rally:[['oma','Die Uhr war schneller als du. Versuch es nochmal, mein Junge!']],rain:[['juna','Von hinten siehst du mich gewinnen. Hab ich doch gesagt.'],['rocco','Nochmal. Diesmal mit weniger Pfützen.']],duel:[['vex','Eis ist nichts für Schrottplatz-Kinder.']],season:[['selma','Der Titel gehört Kronos. Wie geplant.'],['rocco','Noch ist nichts verloren. Nochmal!']],scrap:[['oma','Nicht aufgeben, mein Junge. Dein Opa hat auch nicht jedes Rennen gewonnen.']],street:[['kid','Verdammt. So wird das nichts. Nochmal.']],chase:[['cop','Fahrzeug gestoppt. Fahrer festgenommen.'],['rocco','Zu langsam. Nochmal, und diesmal bleib nicht stehen.']],trial:[['rocco','Knapp daneben ist auch daneben. Nochmal.']],final:[['vex','Wie erwartet. Zurück zum Schrottplatz.'],['rocco','Kopf hoch. Wir starten nochmal.']]}
 };
@@ -3546,7 +3553,7 @@ const RADIO={
  street:{go:[['kid','Kein Funk, keine Regeln. Nur ich und die Straße.']],last:[['kid','Letzte Runde. Jetzt alles oder nichts!']]},
  chase:{go:[['cop','Zentrale an alle Einheiten: illegales Rennen in der Neustadt. Sperren öffnen, Fahrzeuge stellen!'],['kid','Mist, die Polizei! Die Absperrungen sind weg!'],['rocco','Ruhig, Junge. Du kennst mich nicht, aber ich kenne diese Stadt. Raus aus ihrem Blickfeld, dann versteck dich oben im zweiten Stock eines Parkhauses. Die sind auf deiner Karte mit P markiert.']],again:[['cop','Fahrzeug wieder gesichtet! Alle Einheiten hinterher!']],lost:[['rocco','Sie haben dich verloren. Jetzt ab ins nächste Parkhaus, die Rampe hoch in den zweiten Stock, bevor sie dich wieder sehen!']]},
  trial:{go:[['rocco','Das ist mein Geist. Lass ihn nicht davonfahren.']],last:[['rocco','Letzte Runde. Spät bremsen, früh aufs Gas.']]},
- cup:{go:[['rocco','Grün! Vor dem Tunnel wird es eng, bremse nicht zu spät.']],last:[['rocco','Letzte Runde. Halt dich vorne, das Podium wartet!']]},
+ cup:{go:[['rocco','Grün! Vor dem Tunnel wird es eng, brems nicht zu spät.']],last:[['rocco','Letzte Runde. Halt dich vorne, das Podium wartet!']]},
  rally:{go:[['rocco','Die Uhr läuft! Jeder Kontrollpunkt bringt dir Sekunden.']],storm:[['oma','Der Sandsturm! Ich seh gar nichts mehr! Fahr den Fahnen nach!']],last:[['rocco','Letzte Runde. Jede Sekunde zählt!']]},
  rain:{go:[['juna','Bis gleich im Ziel. Falls du es bis dahin schaffst.'],['rocco','Vorsicht in der ersten Kurve. Auf Nässe bremst du viel früher.']],pass:[['juna','Was? Wo kommst du denn auf einmal her?'],['rocco','Ja! Jetzt sauber bleiben bis ins Ziel!']],last:[['rocco','Letzte Runde. Juna gibt nicht auf!']]},
  duel:{go:[['rocco','Hör zu … krrz … Eis … krrrz … nicht …','jam'],['selma','Funkstille, Champion.']],last:[['vex','Letzte Runde. Zeig mir, was du ohne Funk kannst.']]},
