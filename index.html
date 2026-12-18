@@ -3641,10 +3641,10 @@ function storyField(T,r,o){const k=o.kind,cars=[],mk=(name,d,top,extra,slot)=>{c
     for(let i=0;i<7;i++)mk(N[i],i===0?{b:0,c:15,f:4,l:1,c2:21,r:1,rc:2,sp:3,lo:2,t:2,n:1}:{b:[0,2,4,0,2,4][i-1],c:[0,8,17,9,1,6][i-1],f:1,l:[1,2,3,1,2,3][i-1],c2:[17,21,8,2,17,21][i-1],sp:3,lo:2,t:2,n:i+2},i===0?VEXT.near:STT.field[i-1],i===0?{vex:1,defend:1}:{},i===0?0:i<3?i:i+1);placeGrid(T,S.me,3)}
 }
 // story bot behaviour, called from botInput: returns a speed factor or null
-const VEXT={back:1.03,near:0.99,far:0.97},STT={ghost:0.97,field:[0.92,0.91,0.9,0.89,0.88,0.87]};
+const VEXT={back:0.98,near:0.955,far:0.945},STT={ghost:0.97,field:[0.9,0.89,0.88,0.87,0.86,0.85]};
 // chapter 2 tuning: field tops per race, rally clock [start seconds, seconds per checkpoint], Juna and Vex on ice
-const K2T={cup:[0.97,0.965,0.94,0.93,0.92,0.91,0.9],rain:[0.88,1,0.87,0.86,0.85,0.84,0.83],season:[1,1,0.93,0.92,0.91,0.9,0.89],rally:[9,5.35],
-  R:{rain:{back:0.98,near:0.92,far:0.85},duel:{back:0.99,near:0.95,far:0.92},season:{back:1.01,near:0.97,far:0.94}}};
+const K2T={cup:[0.97,0.965,0.94,0.93,0.92,0.91,0.9],rain:[0.88,1,0.87,0.86,0.85,0.84,0.83],season:[1,1,0.91,0.9,0.89,0.88,0.87],rally:[9,5.35],
+  R:{rain:{back:0.98,near:0.92,far:0.85},duel:{back:0.97,near:0.93,far:0.91},season:{back:0.98,near:0.95,far:0.93}}};
 function storyBot(c,B,T){const m=S.me;if(!m)return null;const gap=(c.lap+c.prog)-(m.lap+m.prog);
   if(B.cop){if(S.clock<B.hold)return 0;let top=1+clamp((-0.006-gap)*10,-0.12,0.45);if(gap>-0.002)top=0.85;return top}
   // final of the world season: everybody pits once for rain tyres when the rain has set in
