@@ -184,6 +184,18 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 .lp-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .opts.pu{display:inline-flex;flex-wrap:nowrap;gap:3px;background:#eef0f3;border-radius:12px;padding:3px;min-height:44px;box-sizing:border-box}.opts.pu button{min-height:38px;padding:6px 14px;border-radius:9px;background:transparent}.opts.pu button.sel{background:var(--ink);color:#fff}.opts.pu.ro button:not(.sel){display:none}.opts.pu.ro button.sel{background:transparent;color:var(--ink);cursor:default}
 #hud.nopu #kitem,#hud.nopu #khi{display:none}
+.rrew{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 10px}.rrew span{background:var(--yel);color:#15171b;border-radius:999px;padding:5px 12px;font:800 14px Barlow,sans-serif}.rrew span+span{background:#15171b;color:#fff}.rrew small{font:600 12px Barlow,sans-serif;color:#6a707b}
+.tu-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.tu-hd small{display:block;font:800 11px Barlow,sans-serif;text-transform:uppercase;color:#6a707b;letter-spacing:.04em}.tu-hd b{font:800 22px 'Russo One',sans-serif}
+.tu-wal{display:flex;gap:6px}.tu-wal span{background:#15171b;color:#fff;border-radius:999px;padding:6px 12px;font:800 14px Barlow,sans-serif;white-space:nowrap}.tu-wal .tu-co{background:var(--yel);color:#15171b}
+.tu-tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tu-col{display:flex;flex-direction:column;gap:6px;background:#f3f4f6;border-radius:14px;padding:8px}.tu-col.sp{background:linear-gradient(180deg,#fff4c8,#f3f4f6);box-shadow:inset 0 0 0 2px #f2c400}
+.tu-h{text-align:center;line-height:1.15;min-height:64px}.tu-h i{display:block;font-style:normal;font-size:20px}.tu-h b{display:block;font:800 14px Barlow,sans-serif}.tu-h small{display:block;font:600 11px Barlow,sans-serif;color:#6a707b}
+.tu-n{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:10px;background:#fff;color:var(--ink);min-height:0;box-shadow:0 1px 0 #d6d9de;position:relative}
+.tu-n b{font:800 13px Barlow,sans-serif}.tu-n small{font:600 11px Barlow,sans-serif;color:#555b66;text-align:center}.tu-n em{font:800 11px Barlow,sans-serif;font-style:normal;color:#6a707b}
+.tu-n.have{background:#15171b;color:#fff}.tu-n.have small{color:#c9ced6}.tu-n.have em{color:var(--yel)}
+.tu-n.next{outline:2px dashed #b9bec6}.tu-n.next.can{outline:2px solid #1db954;background:#eafbf0}.tu-n.next.can em{color:#128a3d}
+.tu-n.ult{background:linear-gradient(135deg,#fff7d6,#ffe27a);box-shadow:0 1px 0 #d9b400}.tu-n.ult b{font-size:12px}.tu-n.ult.have{background:linear-gradient(135deg,#2a2000,#15171b);box-shadow:0 0 0 2px #f2c400,0 0 14px rgba(242,196,0,.55)}.tu-n.ult.pend{outline:2px solid #ff6a13;background:#fff0e6}.tu-n.ult.pend em{color:#c24a00}
+.tu-n.lock{opacity:.5}.tu-n:disabled{cursor:default}
+@media (max-width:560px){.tu-tree{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ts-go{width:100%;min-height:56px;font-size:21px}
 @media(max-height:560px){#s-track{padding:8px}#s-track .card.ts{padding:12px 14px;gap:8px;max-height:calc(100dvh - 16px)}.ts-top h2{font-size:22px}.ts-top .ghost{min-height:36px;padding:4px 14px;font-size:15px}
   .ts-main{gap:12px;grid-template-columns:minmax(200px,250px) minmax(0,1fr)}.ts-row{min-height:50px;grid-template-columns:60px minmax(0,1fr) auto;gap:8px;padding:4px 8px 4px 4px}.ts-row canvas{width:60px;height:40px}.ts-row b{font-size:15px}.ts-row small{font-size:12px}
@@ -504,6 +516,7 @@ tr.me td{background:#fff6cc}
         <p class="err" id="lerr" style="margin:0"></p>
         <div class="lp-row"><b id="lblh">Runden</b><div class="laps" id="lblaps"></div></div>
         <div class="lp-row"><b id="lbph">Powerups</b><div class="opts pu" id="lbpu"></div></div>
+        <div class="lp-row"><b id="lbth">Tuning</b><div class="opts pu" id="lbtu"></div></div>
         <div class="row"><button class="pri" id="bstart" type="button">Rennen starten</button><button class="ghost" id="blgar" type="button">Garage</button><button class="ghost" id="bleave" type="button">Verlassen</button></div>
       </div>
       <div class="col"><b id="ltrh">Strecke</b><div class="tracks" id="trlobby"></div></div>
@@ -516,6 +529,7 @@ tr.me td{background:#fff6cc}
     <h2 id="rt">Ergebnis</h2>
     <table><tbody id="rtab"></tbody></table>
     <p class="note" id="rnote"></p>
+    <div class="rrew" id="rrew" style="display:none"></div>
     <div class="row" id="rbtn"></div>
   </div>
 </section>
@@ -569,6 +583,7 @@ const PRESETS=[
 ];
 const GAR=[
  {tab:'Fertige Designs',presets:1},
+ {tab:'Tuning',tune:1},
  {tab:'Karosserie',items:[{k:'b',label:'Fahrzeugtyp',opts:BODY,only:[0,1,2,3,4,5]},{k:'b',label:'Custom Cars',opts:BODY,only:[6,7,8,9],note:'Besondere Einzelstücke, die du dir erst freifahren oder finden musst.'}]},
  {tab:'Lack',items:[{k:'c',label:'Lackfarbe',sw:PAINT},{k:'f',label:'Lackierung',opts:FIN}]},
  {tab:'Folierung',items:[{k:'l',label:'Design',opts:LIV},{k:'c2',label:'Designfarbe',sw:PAINT},{k:'n',label:'Startnummer (0 = keine)',num:1}]},
@@ -578,7 +593,7 @@ const GAR=[
 ];
 
 /* ================= profile & settings ================= */
-const prof={wins:num(store.get('wins',0),0),neon:num(store.get('neon',0),0),ufo:num(store.get('ufo',0),0),best:store.get('best',{})||{},name:store.get('name',''),d:sanD(store.get('design',{b:store.get('b',0)})),
+const prof={up:(()=>{const u=store.get('up',{});return u&&typeof u==='object'?u:{}})(),coins:Math.max(0,num(store.get('coins',0),0)),wins:num(store.get('wins',0),0),neon:num(store.get('neon',0),0),ufo:num(store.get('ufo',0),0),best:store.get('best',{})||{},name:store.get('name',''),d:sanD(store.get('design',{b:store.get('b',0)})),
   set:Object.assign({cam:'chase',ks:1,touch:'on',sound:true,q:'hoch',diff:'mittel',laps:3,kItem:'Space',kHb:'ShiftLeft'},store.get('settings',{}))};
 // Gold paint belongs to the Gold-Edition: locked until the first win, so the gold car can't be rebuilt by hand
 const GOLDC=15;function goldGuard(d){if(!prof.wins){if(d.c===GOLDC)d.c=2;if(d.c2===GOLDC)d.c2=2}return d}
@@ -752,13 +767,13 @@ function placeGrid(T,car,slot){
 function startRace(ti,mode,slot,opt){
   const T=build(TRACKS[ti]);const newTrack=S.T!==T;S.T=T;S.ti=ti;S.mode=mode;S.r3=!!(opt&&opt.r3);S.story=opt&&opt.story||null;S.chase=null;
   S.items=S.story||mode==='demo'?true:!(opt&&opt.pu===0);$('hud').classList.toggle('nopu',!S.items);S.open=false;LAPS=S.story?(S.story.kind==='trial'?2:S.story.kind==='final'?5:3):clamp(num(opt&&opt.laps,3)|0,1,LAPMAX);if(typeof radioClear==='function')radioClear();$('copbar').classList.remove('on','lost','hot');S.cars=[];S.rem.clear();S.paused=false;S.resAt=0;
-  hud.it=undefined;S.boxes=S.items?T.boxRows.flat().map(b=>({x:b.x,y:b.y,t:0})):[];S.ban=[];S.hit=new Set();S.myHits=[];S.banN=0;
+  hud.it=undefined;S.boxes=S.items?T.boxRows.flat().map(b=>({x:b.x,y:b.y,t:0})):[];S.ban=[];S.hit=new Set();S.myHits=[];S.banN=0;S.rewarded=false;S.reward=null;
   const r=rng(ti*31+7);
   if(mode==='demo'){
     S.diff='mittel';for(let k=0;k<6;k++){const c=mkCar({name:BOTN[k],d:randD(r),top:0.86+k*0.02,bot:{off:(k-2.5)*14,ph:k*1.7}});placeGrid(T,c,k);S.cars.push(c)}
     S.me=S.cars[5];S.phase='race';S.clock=0;S.cd=0;
   }else{
-    S.me=mkCar({name:prof.name||'Du',d:prof.d});
+    S.me=mkCar({name:prof.name||'Du',d:prof.d});S.me.tu=mode==='mp'&&opt&&opt.tu===0?null:tuneOf(prof.d.b);
     if(mode==='solo'){
       placeGrid(T,S.me,5);S.cars.push(S.me);
       if(S.story&&!S.r3)storyField(T,r,S.story);
@@ -925,9 +940,9 @@ function physics(c,inp,dt,T){
   let vf=c.vx*fx+c.vy*fy,vl=-c.vx*fy+c.vy*fx;
   if(c.spin>0){c.spin-=dt;c.spinA+=13*dt;inp={};vf*=Math.exp(-2.2*dt)}else c.spinA=0;
   if(c.boost>0)c.boost-=dt;if(c.shield>0)c.shield-=dt;
-  const maxV=(c.off?240:560)*c.top*(c.boost>0?1.38:1);
+  const tu=c.tu,maxV=(c.off?240*(tu?tu.off:1):560*(tu?tu.top:1))*c.top*(c.boost>0?1+0.38*(tu?Math.sqrt(tu.nitro):1):1);
   if(c.boost>0&&vf<maxV)vf+=520*dt;
-  if(inp.up)vf+=(vf<0?900:440*(1-Math.max(0,vf)/(maxV*1.15)))*dt;
+  if(inp.up)vf+=(vf<0?900:440*(tu?tu.acc:1)*(1-Math.max(0,vf)/(maxV*1.15)))*dt;
   if(inp.down)vf-=(vf>0?820:320)*dt;
   if(!inp.up&&!inp.down)vf-=vf*0.7*dt;
   if(vf>maxV)vf-=(vf-maxV)*2.6*dt;
@@ -937,7 +952,7 @@ function physics(c,inp,dt,T){
   const hb=inp.hb&&vf>70&&!c.fin;
   if(hb){c.dr=1;c.dT=(c.dT||0)+dt;vf-=(inp.up?50:170)*dt}
   else if(c.dr>0){const hold=inp.up&&Math.abs(inp.s||0)>0&&Math.abs(vl)>55&&vf>110;c.dr=Math.max(0,c.dr-(hold?0.45:2.6)*dt);if(hold)c.dT+=dt;
-    if(c.dr<0.35&&c.dT>0){if(c.dT>1.1&&vf>150&&!c.off){c.boost=Math.max(c.boost,Math.min(1,0.35+c.dT*0.2));if(c===S.me){toast('Drift-Boost!');sfx('boost')}}c.dT=0}}
+    if(c.dr<0.35&&c.dT>0){if(c.dT>1.1&&vf>150&&!c.off){c.boost=Math.max(c.boost,Math.min(1,0.35+c.dT*0.2)*(c.tu?c.tu.drift:1));if(c===S.me){toast('Drift-Boost!');sfx('boost')}}c.dT=0}}
   else c.dT=0;
   const dr=c.dr||0;
   c.steer+=((inp.s||0)-c.steer)*Math.min(1,dt*9);
@@ -945,7 +960,7 @@ function physics(c,inp,dt,T){
   const da=c.steer*2.75*(1+dr*0.5)*Math.min(1,sp/(150-dr*70))*(1-Math.min(0.3,sp/1900))*Math.sign(vf||1)*dt;c.a=wrapA(c.a+da);
   if(dr>0){const sl=Math.abs(Math.atan2(vl,Math.max(1,vf))),th=-da*dr*0.7*Math.max(0,1-sl/0.85),co=Math.cos(th),si=Math.sin(th),f2=vf*co-vl*si;vl=vf*si+vl*co;vf=f2} // the body turns, the momentum keeps going
   if(dr>0&&inp.up&&vf<maxV)vf+=Math.abs(vl)*0.5*dt; // throttle pushes the slide forward again
-  vl*=Math.exp(-(c.off?4:8-dr*6.6)*dt);
+  vl*=Math.exp(-(c.off?4:(8-dr*6.6)*(c.tu?c.tu.grip:1))*dt);
   c.skid=dr>0.3&&(Math.abs(vl)>45||hb)&&Math.hypot(vf,vl)>110;
   const nx=Math.cos(c.a),ny=Math.sin(c.a);
   c.vx=nx*vf-ny*vl;c.vy=ny*vf+nx*vl;c.vf=vf;c.vl=vl;c.wheel+=vf*dt/5;
@@ -977,7 +992,7 @@ function pickups(c,T){
     if(b.own===c&&S.clock-b.t<1.2)continue;
     if(c===S.me||c.bot){
       if(S.r3&&c.bot&&c.bot.lead){consume(b,false);continue}
-      if(c.shield<=0){c.spin=1.1;c.vx*=0.35;c.vy*=0.35;if(c===S.me){toast('Ausgerutscht!');S.shake=0.5;sfx('spin')}}
+      if(c.shield<=0){c.spin=1.1*(c.tu?c.tu.spin:1);c.vx*=0.35;c.vy*=0.35;if(c===S.me){toast('Ausgerutscht!');S.shake=0.5;sfx('spin')}}
       else if(c===S.me)toast('Schild hat geschützt!');
       consume(b,c===S.me);
     }
@@ -987,7 +1002,7 @@ function consume(b,mine){S.hit.add(b.id);if(mine&&b.remote){S.myHits.push(b.id);
 function allBananas(){const out=S.ban.filter(b=>!S.hit.has(b.id));for(const r of S.rem.values())for(const b of r.bn||[])if(!S.hit.has(b.id))out.push(b);return out}
 function useItem(c){
   const it=c.item;if(!it)return;c.item=null;
-  if(it==='nitro'){c.boost=2.4;if(c===S.me){toast('Nitro!');sfx('boost')}}
+  if(it==='nitro'){c.boost=2.4*(c.tu?c.tu.nitro:1);if(c===S.me){toast('Nitro!');sfx('boost')}}
   else if(it==='shield'){c.shield=6;if(c===S.me){toast('Schild aktiv');sfx('pick')}}
   else{const id=S.tag+'-'+(S.banN++);S.ban.push({id,x:c.x-Math.cos(c.a)*36,y:c.y-Math.sin(c.a)*36,own:c,t:S.clock,mine:c===S.me});while(S.ban.length>24)S.ban.shift();if(c===S.me)sfx('drop')}
 }
@@ -1000,7 +1015,7 @@ function onLap(c){
     const before=S.cars.filter(o=>o!==c&&o.fin&&o.fin<c.fin).length+[...S.rem.values()].filter(r=>r.fin&&r.fin<c.fin).length;
     S.unlockedNeon=false;if(S.mode!=='demo'){const k=recKey(TRACKS[S.ti],LAPS);if(!prof.best[k]||c.fin<prof.best[k]){prof.best[k]=c.fin;store.set('best',prof.best)}
       if(LAPS===3&&!S.story&&c.fin<55&&!prof.neon){prof.neon=1;store.set('neon',1);S.unlockedNeon=true;setTimeout(()=>toast('Neon-Racer freigeschaltet!'),2900)}}
-    if(S.mode!=='demo')setTimeout(()=>accSoon(),100);S.unlocked=false;if(before===0&&!(S.story&&S.story.kind==='chase')&&!(S.story&&S.story.kind==='trial')){prof.wins++;store.set('wins',prof.wins);if(prof.wins===1){S.unlocked=true;setTimeout(()=>toast('Gold-Edition freigeschaltet!'),1500)}}}}
+    if(!S.story)raceReward(before+1,true);if(S.mode!=='demo')setTimeout(()=>accSoon(),100);S.unlocked=false;if(before===0&&!(S.story&&S.story.kind==='chase')&&!(S.story&&S.story.kind==='trial')){prof.wins++;store.set('wins',prof.wins);if(prof.wins===1){S.unlocked=true;setTimeout(()=>toast('Gold-Edition freigeschaltet!'),1500)}}}}
   else if(c===S.me&&c.lap>=1){toast(c.lap===LAPS-1?'Letzte Runde!':'Runde '+(c.lap+1));sfx('lap');if(S.story&&c.lap===LAPS-1&&RADIO[S.story.kind].last)radio(RADIO[S.story.kind].last)}
 }
 function collide(a,bx,by,push){
@@ -1165,12 +1180,12 @@ async function openRoom(code,host){
   const r=room.isPeer?await room.join(nm,host):await room.join(nm);
   MP.r=r;MP.code=code;MP.host=host;MP.seq=0;MP.seen=-1;MP.hostGone=0;MP.inRace=false;
   MP.unsub=r.onPeers(()=>{if(cur==='lobby')renderLobby();if(cur==='res')renderRes()});
-  pres(Object.assign(myPres(),{h:host?1:null,ph:'lobby',tr:host?MP.tr:null,lp:host?MP.lp:null,pu:host?MP.pu:null,sq:host?0:null}));
+  pres(Object.assign(myPres(),{h:host?1:null,ph:'lobby',tr:host?MP.tr:null,lp:host?MP.lp:null,pu:host?MP.pu:null,tu:host?MP.tu:null,sq:host?0:null}));
 }
 async function leaveRoom(){if(MP.unsub){MP.unsub();MP.unsub=null}const r=MP.r;MP.r=null;MP.inRace=false;if(r){try{await r.leave()}catch(e){}}}
 $('bhost').onclick=async()=>{
   if(!room)return;saveName();$('bhost').disabled=true;
-  try{MP.tr=0;MP.lp=lapsSet();MP.pu=puSet();let ok=false,err;for(let k=0;k<3&&!ok;k++){try{await openRoom(genCode(),true);ok=true}catch(e){err=e}}if(!ok)throw err;enterLobby()}
+  try{MP.tr=0;MP.lp=lapsSet();MP.pu=puSet();MP.tu=prof.set.tu===0?0:1;let ok=false,err;for(let k=0;k<3&&!ok;k++){try{await openRoom(genCode(),true);ok=true}catch(e){err=e}}if(!ok)throw err;enterLobby()}
   catch(e){$('mpnote').textContent='Rennen konnte nicht erstellt werden. Versuch es gleich noch einmal.'}
   $('bhost').disabled=false;
 };
@@ -1213,6 +1228,7 @@ function renderLobby(){
   const lp=MP.host?MP.lp:clamp(num(h&&h.presence.lp,3)|0,1,LAPMAX);
   lapsUI($('lblaps'),lp,MP.host?n=>{MP.lp=n;prof.set.laps=n;saveProfLocal();pres({lp:n});renderLobby()}:null);$('lblh').textContent=MP.host?'Runden':'Runden (wählt der Gastgeber)';
   const pu=MP.host?MP.pu:(h&&h.presence.pu===0?0:1);puUI($('lbpu'),pu,MP.host?v=>{MP.pu=v;prof.set.pu=v;saveProfLocal();pres({pu:v});renderLobby()}:null);$('lbph').textContent=MP.host?'Powerups':'Powerups (wählt der Gastgeber)';
+  const tu=MP.host?(MP.tu===0?0:1):(h&&h.presence.tu===0?0:1);puUI($('lbtu'),tu,MP.host?v=>{MP.tu=v;prof.set.tu=v;saveProfLocal();pres({tu:v});renderLobby()}:null);$('lbth').textContent=MP.host?'Tuning':'Tuning (wählt der Gastgeber)';
   if(trackCards.last!==tr+':'+MP.host+':'+lp){trackCards($('trlobby'),tr,MP.host?i=>{MP.tr=i;pres({tr:i});startRace(i,'demo');show('lobby');renderLobby()}:null,lp);trackCards.last=tr+':'+MP.host+':'+lp;if(!MP.host&&S.ti!==tr){startRace(tr,'demo');show('lobby')}}
   $('ltrh').textContent=MP.host?'Strecke wählen':'Strecke (wählt der Gastgeber)';
   $('bstart').style.display=MP.host?'':'none';
@@ -1224,17 +1240,17 @@ const copyBtn=(b,txt,label)=>navigator.clipboard.writeText(txt).then(()=>{b.text
 const inviteUrl=()=>location.origin+location.pathname+'#join-'+MP.code;
 $('bcopy').onclick=()=>copyBtn($('bcopy'),MP.code,'Code kopieren');
 $('blink').onclick=()=>copyBtn($('blink'),'Fahr mit mir Turbo Ring! Code: '+MP.code+' '+inviteUrl(),'Einladungslink');
-$('bstart').onclick=()=>{if(!MP.host)return;MP.seq++;const ps=peersList();const slot=Math.max(0,ps.findIndex(p=>p.sameTab));pres({ph:'race',sq:MP.seq,tr:MP.tr,lp:MP.lp,pu:MP.pu});MP.seen=MP.seq;beginMP(MP.tr,slot,MP.lp,MP.pu)};
+$('bstart').onclick=()=>{if(!MP.host)return;MP.seq++;const ps=peersList();const slot=Math.max(0,ps.findIndex(p=>p.sameTab));pres({ph:'race',sq:MP.seq,tr:MP.tr,lp:MP.lp,pu:MP.pu,tu:MP.tu});MP.seen=MP.seq;beginMP(MP.tr,slot,MP.lp,MP.pu,MP.tu)};
 $('bleave').onclick=async()=>{await leaveRoom();toMenu()};
 $('blgar').onclick=()=>openGarage('lobby');
-function beginMP(tr,slot,lp,pu){MP.inRace=true;startRace(tr,'mp',Math.min(slot,11),{laps:lp,pu:pu===0?0:1})}
+function beginMP(tr,slot,lp,pu,tu){MP.inRace=true;startRace(tr,'mp',Math.min(slot,11),{laps:lp,pu:pu===0?0:1,tu:tu===0?0:1})}
 function mpTick(dt){
   if(!MP.r)return;
   if(!MP.host){
     const h=hostPeer();
     if(!h){MP.hostGone+=dt;if(MP.hostGone>(room&&room.isPeer?14:4)){leaveRoom();toMenu();$('mpnote').textContent='Der Gastgeber hat das Rennen verlassen.'}return}
     MP.hostGone=0;const hp=h.presence,sq=num(hp.sq,0);
-    if(hp.ph==='race'&&sq!==MP.seen&&(cur==='lobby'||cur==='res')){MP.seen=sq;MP.seq=sq;const ps=peersList();beginMP(clamp(num(hp.tr,0)|0,0,TRACKS.length-1),Math.max(0,ps.findIndex(p=>p.sameTab)),clamp(num(hp.lp,3)|0,1,LAPMAX),hp.pu===0?0:1)}
+    if(hp.ph==='race'&&sq!==MP.seen&&(cur==='lobby'||cur==='res')){MP.seen=sq;MP.seq=sq;const ps=peersList();beginMP(clamp(num(hp.tr,0)|0,0,TRACKS.length-1),Math.max(0,ps.findIndex(p=>p.sameTab)),clamp(num(hp.lp,3)|0,1,LAPMAX),hp.pu===0?0:1,hp.tu===0?0:1)}
     if(hp.ph==='lobby'&&cur==='res')enterLobby();
   }
   if(S.mode==='mp'&&MP.inRace){
@@ -2495,6 +2511,72 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('menu'));
 function toMenu(){S.paused=false;lights(-1);$('cd').textContent='';startRace(Math.floor(Math.random()*5),'demo');show('menu')}
 // records are kept per lap count: plain track name = 3 laps (the classic record), otherwise "name|laps"
 function recKey(n,l){if(typeof n==='object')n=n.rk||n.name;return l===3?n:n+'|'+l}
+/* ================= tuning: experience per car body plus coins, spent in a tree per car type ================= */
+// three common branches and one special branch per body type, four steps each; a step costs the car's own experience (EP) and coins
+const TUNE_BR=[{k:'top',name:'Motor',ic:'⚙️',what:'Höchsttempo',v:[0.015,0.015,0.02,0.025],u:0.06,un:'Turbolader'},{k:'acc',name:'Antrieb',ic:'⚡',what:'Beschleunigung',v:[0.05,0.05,0.06,0.08],u:0.2,un:'Launch-Control'},{k:'grip',name:'Fahrwerk',ic:'🛞',what:'Kurvengrip',v:[0.03,0.03,0.04,0.05],u:0.12,un:'Rennfahrwerk'}];
+const TUNE_SP={
+  allround:{un:'Werksteam-Paket',name:'Feinschliff',ic:'🔧',what:'etwas mehr von allem',fx:{top:0.008,acc:0.025,grip:0.015}},
+  aero:{un:'Flügelpaket',name:'Aerodynamik',ic:'🪽',what:'mehr Abtrieb in Kurven',fx:{grip:0.05}},
+  nitro:{un:'Doppelkompressor',name:'Kompressor',ic:'🔥',what:'längerer und stärkerer Boost',fx:{nitro:0.12}},
+  offroad:{un:'Wüstenpaket',name:'Geländepaket',ic:'⛰️',what:'schneller neben der Strecke',fx:{off:0.12}},
+  rally:{un:'Rallye-Weltmeister',name:'Schotterreifen',ic:'🌧️',what:'Grip bei Nässe und Eis, schneller im Gelände',fx:{wet:0.08,off:0.05}},
+  spikes:{un:'Eiskrallen',name:'Spikes',ic:'❄️',what:'viel mehr Grip auf Eis und Nässe',fx:{wet:0.11}},
+  armor:{un:'Stahlkäfig',name:'Panzerung',ic:'🛡️',what:'kürzer ins Schleudern, schneller im Gelände',fx:{spin:0.15,off:0.05}},
+  drift:{un:'Driftkönig',name:'Driftkit',ic:'💨',what:'stärkerer Drift-Boost',fx:{drift:0.2}},
+  hover:{un:'Antigravitation',name:'Schwebetechnik',ic:'🛸',what:'gleitet übers Gelände',fx:{off:0.12}},
+  hybrid:{un:'Le-Mans-Hybrid',name:'Hybridsystem',ic:'🔋',what:'mehr Tempo und Beschleunigung',fx:{top:0.01,acc:0.03}}};
+const TUNE_OF=['allround','aero','drift','offroad','rally','armor','nitro','hover','aero','nitro','offroad','spikes','drift','hybrid'];
+const TUNE_EP=[100,200,350,550],TUNE_CO=[40,80,150,250],TUNE_U={ep:900,co:500},TUNE_UX=3;let tuPend=null;
+function tuneRec(b){const u=prof.up[b]||(prof.up[b]={xp:0,n:[0,0,0,0]});if(!Array.isArray(u.n)||u.n.length!==4)u.n=[0,0,0,0];u.n=u.n.map(x=>clamp(num(x,0)|0,0,4));u.xp=Math.max(0,num(u.xp,0));u.ult=clamp(num(u.ult,-1)|0,-1,3);if(u.ult>=0&&u.n[u.ult]<4)u.ult=-1;return u}
+// multipliers for one body: 1 = stock
+function tuneOf(b){const u=prof.up[b],f={top:1,acc:1,grip:1,off:1,wet:1,nitro:1,drift:1,spin:1};if(!u)return f;
+  TUNE_BR.forEach((br,i)=>{for(let s=0;s<(u.n[i]||0);s++)f[br.k]+=br.v[s]});
+  const sp=TUNE_SP[TUNE_OF[b]||'allround'];for(let s=0;s<(u.n[3]||0);s++)for(const k in sp.fx)f[k]+=k==='spin'?-sp.fx[k]:sp.fx[k];
+  // stage 5 'ultimativ': only one branch per car can have it
+  const ul=num(u.ult,-1);if(ul>=0&&ul<3)f[TUNE_BR[ul].k]+=TUNE_BR[ul].u;else if(ul===3)for(const k in sp.fx)f[k]+=(k==='spin'?-1:1)*sp.fx[k]*TUNE_UX;f.spin=Math.max(0.3,f.spin);
+  return f}
+function saveTune(){store.set('up',prof.up);store.set('coins',prof.coins)}
+// race reward: coins by place, laps and difficulty, experience for the car you drove
+function raceReward(place,ok,storyStars){if(S.rewarded||S.mode==='demo')return null;S.rewarded=true;
+  const lf=clamp(LAPS/3,0.5,2),df=S.mode==='solo'&&!S.story?({leicht:0.7,mittel:1,schwer:1.3,legende:1.7}[S.diff]||1):1;
+  let co,xp;
+  if(S.story){co=ok?60+30*(storyStars||1):25;xp=ok?120+30*(storyStars||1):60}
+  else{co=Math.round(([150,110,85,70,60,50][place-1]||45)*lf*df);xp=Math.round((40*LAPS+([60,40,25][place-1]||10))*Math.max(1,df*0.8))}
+  const b=prof.d.b,u=tuneRec(b);u.xp+=xp;prof.coins+=co;saveTune();setTimeout(()=>accSoon(),150);
+  return S.reward={co,xp,b}}
+function rewardShow(){const e=$('rrew'),r=S.reward;e.style.display=r?'':'none';if(!r)return;const k=r.co+':'+r.xp;if(e._k===k)return;e._k=k;e.innerHTML='<span>🪙 +'+r.co+' Münzen</span><span>⭐ +'+r.xp+' EP</span><small></small>';e.querySelector('small').textContent='Erfahrung für '+BODY[r.b]+' · Tuning in der Garage'}
+function tuneBuy(b,i){const u=tuneRec(b),s=u.n[i];if(s>=4)return;const ep=TUNE_EP[s],co=TUNE_CO[s];
+  if(u.xp<ep||prof.coins<co){toast(u.xp<ep?'Zu wenig Erfahrung: fahr mehr Rennen mit diesem Auto':'Zu wenig Münzen');return}
+  u.xp-=ep;prof.coins-=co;u.n[i]=s+1;saveTune();accSoon();sfx('pick');garage()}
+// buy stage 5 of branch i; if another branch has it, the first tap asks, the second resets that one (half of its price back) and buys the new one
+function tuneUlt(b,i){const u=tuneRec(b);if(u.n[i]<4||u.ult===i)return;const sw=u.ult>=0,back=sw?{ep:TUNE_U.ep/2,co:TUNE_U.co/2}:{ep:0,co:0};
+  if(u.xp+back.ep<TUNE_U.ep||prof.coins+back.co<TUNE_U.co){toast(u.xp+back.ep<TUNE_U.ep?'Zu wenig Erfahrung für Stufe 5':'Zu wenig Münzen für Stufe 5');tuPend=null;garage();return}
+  if(sw&&tuPend!==b+':'+i){tuPend=b+':'+i;garage();return}
+  tuPend=null;u.xp+=back.ep-TUNE_U.ep;prof.coins+=back.co-TUNE_U.co;u.ult=i;saveTune();accSoon();sfx('boost');toast(sw?'Gewechselt! Stufe 5 ist jetzt eingebaut':'Ultimative Stufe 5 eingebaut!');garage()}
+function pct(x){return '+'+(Math.round(x*1000)/10).toString().replace('.',',')+' %'}
+function tuneUI(body){const b=prof.d.b,u=tuneRec(b),sp=TUNE_SP[TUNE_OF[b]||'allround'];
+  const hd=document.createElement('div');hd.className='tu-hd';
+  hd.innerHTML='<div><small>Tuning für</small><b></b></div><div class="tu-wal"><span class="tu-ep"></span><span class="tu-co"></span></div>';
+  hd.querySelector('b').textContent=BODY[b];hd.querySelector('.tu-ep').textContent='⭐ '+Math.floor(u.xp)+' EP';hd.querySelector('.tu-co').textContent='🪙 '+prof.coins;body.append(hd);
+  const n=document.createElement('p');n.className='note';n.style.margin='0 0 8px';n.textContent='Jedes Auto sammelt in Rennen eigene Erfahrung (EP). Mit EP und Münzen schaltest du die Stufen frei, von unten nach oben. Der vierte Zweig ist nur für diesen Autotyp. Die goldene Stufe 5 ist ultimativ: Du kannst immer nur einen Zweig auf Stufe 5 haben.';body.append(n);
+  const tr=document.createElement('div');tr.className='tu-tree';
+  [...TUNE_BR,{name:sp.name,ic:sp.ic,what:sp.what,sp:1}].forEach((br,i)=>{const col=document.createElement('div');col.className='tu-col'+(br.sp?' sp':'');
+    const h=document.createElement('div');h.className='tu-h';h.innerHTML='<i></i><b></b><small></small>';h.querySelector('i').textContent=br.ic;h.querySelector('b').textContent=br.name;h.querySelector('small').textContent=br.what;col.append(h);
+    {const un=br.sp?sp.un:br.un,uh=u.ult===i,ready=u.n[i]>=4,pend=tuPend===b+':'+i,other=u.ult>=0&&!uh,can=ready&&u.xp+(other?TUNE_U.ep/2:0)>=TUNE_U.ep&&prof.coins+(other?TUNE_U.co/2:0)>=TUNE_U.co;
+      const ue=br.sp?Object.entries(sp.fx).map(([k,v])=>(k==='spin'?'-'+Math.round(v*TUNE_UX*100)+' % Schleudern':pct(v*TUNE_UX)+' '+({drift:'Drift-Boost',nitro:'Boost',off:'Gelände',wet:'Nässe-Grip',top:'Tempo',acc:'Beschl.',grip:'Grip'}[k]))).join(', '):pct(br.u);
+      const nd=document.createElement('button');nd.type='button';nd.className='tu-n ult'+(uh?' have':pend?' pend':ready?(can?' next can':' next'):' lock');
+      nd.innerHTML='<b></b><small></small><em></em>';nd.querySelector('b').textContent='★ Stufe 5 · '+un;nd.querySelector('small').textContent=ue;
+      nd.querySelector('em').textContent=uh?'✓ eingebaut':!ready?'🔒 erst Stufe 4':pend?'Nochmal tippen: '+(u.ult<3?TUNE_BR[u.ult].name:sp.name)+' zurücksetzen (½ zurück) und kaufen':other?'Wechseln · '+TUNE_U.ep+' EP · '+TUNE_U.co+' 🪙':TUNE_U.ep+' EP · '+TUNE_U.co+' 🪙';
+      if(ready&&!uh)nd.onclick=()=>tuneUlt(b,i);else nd.disabled=!uh;col.append(nd)}
+    for(let s=3;s>=0;s--){const nd=document.createElement('button');nd.type='button';const have=u.n[i]>s,next=u.n[i]===s,can=next&&u.xp>=TUNE_EP[s]&&prof.coins>=TUNE_CO[s];
+      nd.className='tu-n'+(have?' have':next?(can?' next can':' next'):' lock');
+      const eff=br.sp?Object.entries(sp.fx).map(([k,v])=>(k==='spin'?'-'+Math.round(v*100)+' % Schleudern':k==='drift'?pct(v)+' Drift-Boost':k==='nitro'?pct(v)+' Boost':k==='off'?pct(v)+' Gelände':k==='wet'?pct(v)+' Nässe-Grip':k==='top'?pct(v)+' Tempo':k==='acc'?pct(v)+' Beschl.':pct(v)+' Grip')).join(', '):pct(br.v[s]);
+      nd.innerHTML='<b></b><small></small><em></em>';nd.querySelector('b').textContent='Stufe '+(s+1);nd.querySelector('small').textContent=eff;nd.querySelector('em').textContent=have?'✓ eingebaut':next?TUNE_EP[s]+' EP · '+TUNE_CO[s]+' 🪙':'🔒';
+      if(next)nd.onclick=()=>tuneBuy(b,i);else nd.disabled=!have;col.append(nd)}
+    tr.append(col)});
+  body.append(tr);
+  const f=tuneOf(b),sum=[['Tempo',f.top],['Beschleunigung',f.acc],['Grip',f.grip],['Gelände',f.off],['Nässe-Grip',f.wet],['Boost',f.nitro],['Drift-Boost',f.drift]].filter(x=>x[1]>1.0001).map(x=>x[0]+' '+pct(x[1]-1));if(f.spin<0.9999)sum.push('Schleudern -'+Math.round((1-f.spin)*100)+' %');if(u.ult>=0)sum.push('Stufe 5: '+(u.ult<3?TUNE_BR[u.ult].un:sp.un));
+  const s=document.createElement('p');s.className='note';s.style.margin='8px 0 0';s.textContent=sum.length?'Eingebaut: '+sum.join(' · '):'Noch nichts eingebaut. Fahr ein Rennen, um Erfahrung und Münzen zu sammeln.';body.append(s)}
 function puSet(){return prof.set.pu===0?0:1}
 // powerups on/off switch (track screen and lobby); without a setter it only shows the host's choice
 function puUI(box,val,set){const k=val+':'+!!set;if(box._k===k)return;box._k=k;box.textContent='';box.classList.toggle('ro',!set);
@@ -2556,6 +2638,7 @@ function garage(){
   GAR.forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.textContent=g.tab;b.className=i===gTab?'sel':'';b.onclick=()=>{gTab=i;garage()};tb.append(b)});
   const body=$('gbody');body.textContent='';
   endPreview();
+  if(GAR[gTab].tune){tuneUI(body);return}
   if(GAR[gTab].presets){
     for(const cls of ['Custom Cars','Spezialdesigns']){const ch=document.createElement('div');ch.className='cls';ch.textContent=cls;if(cls==='Custom Cars'){const t=document.createElement('i');t.textContent='EXKLUSIV';ch.append(t)}body.append(ch);
     for(const pr of PRESETS.filter(x=>x.cls===cls)){const locked=presetLocked(pr);const card=document.createElement('div');card.className='pre'+(locked?' lock':'');
@@ -2638,13 +2721,13 @@ function renderRes(){
   st.forEach((x,i)=>{const tr=document.createElement('tr');if(x.me)tr.className='me';
     [String(i+1),x.name+(x.me&&x.name!=='Du'?' (du)':''),x.fin?fmt(x.fin):'fährt noch …'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tb.append(tr)});
   const p=st.findIndex(x=>x.me)+1;$('rt').textContent=p===1?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
-  if(S.story){const R=storyResult(),o=S.story;S.storyRes=R;if(o.kind==='chase')tb.textContent='';$('rt').textContent=o.kind==='chase'?(o.busted?'Gefasst!':'Entkommen!'):o.kind==='trial'?(R.ok?'Rocco geschlagen!':'Zu langsam'):o.kind==='r3'?'Platz '+p+' im R3-Feld':R.ok?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
-    $('rnote').textContent=(R.ok?'Geschafft':'Nicht geschafft')+(R.stars&&R.ok?' · '+'★'.repeat(R.stars)+'☆'.repeat(3-R.stars):'')+' · Deine beste Runde: '+fmt(S.me.best);
+  if(S.story){const R=storyResult(),o=S.story;S.storyRes=R;raceReward(p,R.ok,R.stars);if(o.kind==='chase')tb.textContent='';$('rt').textContent=o.kind==='chase'?(o.busted?'Gefasst!':'Entkommen!'):o.kind==='trial'?(R.ok?'Rocco geschlagen!':'Zu langsam'):o.kind==='r3'?'Platz '+p+' im R3-Feld':R.ok?'Sieg! Platz 1':'Platz '+p+' von '+st.length;
+    $('rnote').textContent=(R.ok?'Geschafft':'Nicht geschafft')+(R.stars&&R.ok?' · '+'★'.repeat(R.stars)+'☆'.repeat(3-R.stars):'')+' · Deine beste Runde: '+fmt(S.me.best);rewardShow();
     const bx=$('rbtn');if(bx.dataset.k==='story'+R.ok)return;bx.dataset.k='story'+R.ok;bx.textContent='';radioClear();
     const mk=(t,f,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=()=>{bx.dataset.k='';f()};bx.append(b)};
     mk(R.ok?'Weiter ▸':'Story ansehen',()=>storyAfter(S.storyRes),true);if(!R.ok)mk('Nochmal versuchen',()=>storyRace(o.ch,o.step));mk('Zur Story',()=>{if(R.ok)storyAfter(S.storyRes,true);else{stSel=o.ch===0?o.step:o.ch+2;storyMenu()}});return}
   $('rnote').textContent='Deine beste Runde: '+fmt(S.me.best)+(S.mode==='solo'?' · Gegner: '+DIFF[S.diff].name:'')+(S.unlocked?' · Neu: Die Gold-Edition ist jetzt in der Garage freigeschaltet!':'')+(S.unlockedNeon?' · Unter 55 Sekunden! Der Neon-Racer ist jetzt freigeschaltet!':'')+' · '+LAPS+(LAPS===1?' Runde':' Runden')+(S.mode!=='demo'&&prof.best[recKey(TRACKS[S.ti],LAPS)]?' · Rekord hier: '+fmt(prof.best[recKey(TRACKS[S.ti],LAPS)]):'');
-  const bx=$('rbtn');if(bx.dataset.k===S.mode+MP.host)return;bx.dataset.k=S.mode+MP.host;bx.textContent='';
+  rewardShow();const bx=$('rbtn');if(bx.dataset.k===S.mode+MP.host)return;bx.dataset.k=S.mode+MP.host;bx.textContent='';
   const mk=(t,f,pri)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(pri)b.className='pri';b.onclick=f;bx.append(b)};
   if(S.mode==='solo'){mk('Nochmal fahren',()=>{bx.dataset.k='';startRace(S.ti,'solo',0,{laps:LAPS,pu:S.items?1:0})},true);mk('Andere Strecke',()=>{bx.dataset.k='';toMenu();$('bsolo').click()})}
   if(S.mode==='mp'&&MP.host)mk('Zurück zur Lobby',()=>{bx.dataset.k='';MP.inRace=false;S.rem.clear();pres({ph:'lobby'});enterLobby()},true);
@@ -2674,10 +2757,11 @@ async function sb(path,opt){const h={apikey:SB_KEY,'Content-Type':'application/j
   if(!r.ok){const m=(j&&(j.msg||j.error_description||j.message||j.error))||('Fehler '+r.status);const e=new Error(m);e.status=r.status;throw e}return j}
 function accSession(j,name){ACC.s={name,uid:j.user&&j.user.id,at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};store.set('acct',ACC.s)}
 async function accToken(){if(!ACC.s)throw new Error('nicht angemeldet');if(Date.now()>ACC.s.exp-60000){const j=await sb('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:ACC.s.rt}});accSession(j,ACC.s.name)}return ACC.s.at}
-function accData(){return{v:1,wins:prof.wins,neon:prof.neon,ufo:prof.ufo,best:prof.best,d:prof.d,name:prof.name,story:ST}}
+function accData(){return{v:1,coins:prof.coins,up:prof.up,wins:prof.wins,neon:prof.neon,ufo:prof.ufo,best:prof.best,d:prof.d,name:prof.name,story:ST}}
 function accMerge(r){if(!r||typeof r!=='object')return;
   prof.wins=Math.max(prof.wins,num(r.wins,0));prof.neon=Math.max(prof.neon,num(r.neon,0)?1:0);prof.ufo=Math.max(prof.ufo,num(r.ufo,0)?1:0);store.set('ufo',prof.ufo);
   if(r.best&&typeof r.best==='object')for(const k in r.best){const v=num(r.best[k],0);if(v>0&&(!prof.best[k]||v<prof.best[k]))prof.best[k]=v}
+  prof.coins=Math.max(prof.coins,num(r.coins,0));if(r.up&&typeof r.up==='object')for(const b in r.up){const o=r.up[b];if(!o||!Array.isArray(o.n)||!BODY[b])continue;const l=tuneRec(b),sum=a=>a.reduce((x,y)=>x+y,0),rn=o.n.slice(0,4).map(x=>clamp(num(x,0)|0,0,4));if(sum(rn)+(num(o.ult,-1)>=0)>sum(l.n)+(l.ult>=0)||(sum(rn)===sum(l.n)&&num(o.xp,0)>l.xp)){l.n=rn;l.xp=Math.max(0,num(o.xp,0));l.ult=clamp(num(o.ult,-1)|0,-1,3);if(l.ult>=0&&l.n[l.ult]<4)l.ult=-1}}saveTune();
   if(r.d)prof.d=goldGuard(sanD(r.d));if(r.name)prof.name=cleanName(r.name);
   if(r.story&&typeof r.story==='object'){const o=r.story,ch=clamp(num(o.ch,0)|0,0,5);if(ch>ST.ch||(ch===ST.ch&&num(o.step,0)>ST.step)){ST.ch=ch;ST.step=clamp(num(o.step,0)|0,0,2)}ST.seen=ST.seen||(o.seen?1:0);if(Array.isArray(o.parts))for(let i=0;i<3;i++)ST.parts[i]=ST.parts[i]||(o.parts[i]?1:0);if(ST.ch>0)ST.parts=[1,1,1];if(Array.isArray(o.stars))for(let i=0;i<5;i++)ST.stars[i]=Math.max(ST.stars[i],clamp(num(o.stars[i],0)|0,0,3));store.set('story',ST)}
   store.set('wins',prof.wins);store.set('neon',prof.neon);store.set('best',prof.best);store.set('name',prof.name);saveProfLocal();$('name').value=prof.name}
