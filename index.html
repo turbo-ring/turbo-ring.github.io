@@ -2126,7 +2126,7 @@ function car3D(d,env){
       const st=new THREE.Mesh(new THREE.TorusGeometry(2,0.35,6,18),cf);st.position.set(1.2,y0+9,-4.6);st.rotation.set(0.5,Math.PI/2,0);body.add(st);
       K.B(0.5,4.6,19,mG,3.6,y0+10,0,0,0,0.35);K.B(0.9,0.9,20,chr,4.4,y0+12.2,0);K.both(sd=>K.B(0.9,5.4,0.9,chr,3.6,y0+9.8,sd*9.6,0,0,0.35));
       K.B(1.4,1.6,22.8,chr,26.4,y0+1.4,0);K.B(1.4,1.6,22.8,chr,-26.8,y0+1.4,0);K.both(sd=>{CY(1.6,1.6,0.8,mL,25.3,y0+5,sd*6.6,0,0,Math.PI/2);CY(1,1,0.8,mT,-26.1,y0+5,sd*6.6,0,0,Math.PI/2)});
-      const sb=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshStandardMaterial({map:storyBoard(),emissiveMap:storyBoard(),emissive:'#ffffff',emissiveIntensity:0.35,roughness:0.4,metalness:0.1}));sb.scale.set(3.6,0.7,15);sb.rotation.order='YXZ';sb.rotation.set(Math.PI/2-0.65,0,0);sb.position.set(-18,y0+11,3);body.add(sb);
+      const sb=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshStandardMaterial({map:storyBoard(),emissiveMap:storyBoard(),emissive:'#ffffff',emissiveIntensity:0.75,roughness:0.4,metalness:0.1}));sb.scale.set(3.6,0.7,15);sb.rotation.order='YXZ';sb.rotation.set(Math.PI/2-0.65,0,0);sb.position.set(-18,y0+11,3);body.add(sb);
       wr=4.8;ww=3.8;len=54;wid=24;rearX=-27;top=y0+13;wheels=[[15.5,-10.2],[15.5,10.2],[-15,-10.2],[-15,10.2]];G.userData.eye=[-4,y0+9.6,-4.6];G.userData.roofY=y0+8;G.userData.roofX=-6}
     else{const y0=2.2,wR=5.4,FZ=11.3,FW=6.6;
       // Hyperion: low endurance prototype; central tub, separate wheel fenders with real arch openings, bubble canopy, shark fin into the rear wing
