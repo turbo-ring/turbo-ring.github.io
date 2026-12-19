@@ -1120,7 +1120,7 @@ function peerNet(){
   return{isPeer:true,join:(name,host)=>new Promise((res,rej)=>{
     const hubId='turboring-'+name,opts=Object.assign({debug:0},window.TURBO_PEER||{});
     const pr=host?new Peer(hubId,opts):new Peer(opts);
-    let me=null,started=false,lastIn=0,lastOut=0,seen=new Map(),pres={},others=new Map(),conns=new Map(),hub=null,remote={},subs=new Set(),dirty=false,closed=false,timer=0,cache=null,done=false,tries=0,rtimer=0;
+    let me=null,started=false,lastIn=0,lastOut=0,lastFull=0,seen=new Map(),pres={},others=new Map(),conns=new Map(),hub=null,remote={},subs=new Set(),dirty=false,closed=false,timer=0,cache=null,done=false,tries=0,rtimer=0;
     const ok=v=>{if(!done){done=true;res(v)}},fail=e=>{if(!done){done=true;api.leave();rej(e)}};
     const notify=()=>{cache=null;for(const f of subs){try{f({})}catch(e){}}};
     const entry=(id,p)=>({peer:id,by:null,isMe:id===me,sameTab:id===me,kind:'viewer',guest:false,presence:p&&typeof p==='object'?p:{},updatedAt:Date.now()});
@@ -1140,7 +1140,7 @@ function peerNet(){
       if(closed||pr.disconnected)return;
       hub=pr.connect(hubId,{reliable:true});const h=hub;
       h.on('open',()=>{if(h!==hub)return;dirty=true;ok(api)});
-      h.on('data',d=>{if(h!==hub)return;lastIn=Date.now();if(d&&d.t==='s'&&d.all&&typeof d.all==='object'){remote=d.all;notify()}});
+      h.on('data',d=>{if(h!==hub)return;lastIn=Date.now();if(d&&d.t==='s'&&d.all&&typeof d.all==='object'){const old=remote;remote=d.all;if(!d.full)for(const k in remote){const v=remote[k],o=old[k];if(v&&typeof v==='object'&&!v.d&&o&&o.d)v.d=o.d}notify()}});
       h.on('close',()=>{if(h!==hub||closed)return;remote={};notify();setTimeout(()=>{if(!closed&&hub===h)connectHub()},1500)});
     };
     pr.on('open',id=>{me=id;if(started)return;started=true;
@@ -1154,8 +1154,11 @@ function peerNet(){
         timer=setInterval(()=>{const t=Date.now();
           for(const [k,v] of seen)if(t-v>10000){seen.delete(k);others.delete(k);const c=conns.get(k);conns.delete(k);try{c&&c.close()}catch(e){}dirty=true}
           if(t-lastOut>1000)dirty=true;
-          if(!dirty)return;dirty=false;lastOut=t;const all={};all[me]=pres;for(const [k,v] of others)all[k]=v;
-          for(const c of conns.values())if(c.open){try{c.send({t:'s',all})}catch(e){}}notify()},50);
+          // many drivers: send a bit less often, and the car designs only once a second, so the host's upload stays small
+          const n=others.size+1,gap=n<=4?50:n<=8?70:90;
+          if(!dirty||t-lastOut<gap-5)return;dirty=false;const full=t-lastFull>1000;if(full)lastFull=t;lastOut=t;const all={};
+          const put=(k,v)=>{if(full||!v||!v.d)all[k]=v;else{const o=Object.assign({},v);delete o.d;all[k]=o}};put(me,pres);for(const [k,v] of others)put(k,v);
+          for(const c of conns.values())if(c.open){try{c.send({t:'s',all,full:full?1:0})}catch(e){}}notify()},25);
         ok(api);
       }else{
         connectHub();
@@ -1199,6 +1202,7 @@ function peersList(){
 }
 const hostPeer=()=>peersList().find(p=>p.presence.h===1&&!p.sameTab)||null;
 const myPres=()=>({n:prof.name||'Fahrer',d:prof.d});
+const MAXP=12; // drivers per lobby: the start grid has 12 places
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const u=new Uint32Array(5);crypto.getRandomValues(u);for(const v of u)s+=A[v%A.length];return s}
 async function openRoom(code,host){
   const nm='rc-'+code.toLowerCase();
@@ -1226,6 +1230,7 @@ $('bjoingo').onclick=async()=>{
     await openRoom(code,false);
     let h=null;for(let i=0;i<30&&!h;i++){await new Promise(r=>setTimeout(r,200));h=hostPeer()}
     if(!h){await leaveRoom();$('jerr').textContent='Kein offenes Rennen mit diesem Code gefunden.'}
+    else if(peersList().filter(p=>!p.sameTab).length>=MAXP){await leaveRoom();$('jerr').textContent='Diese Lobby ist voll. Es können höchstens '+MAXP+' Fahrer mitfahren.'}
     else{if(h.presence.ph==='race')MP.seen=num(h.presence.sq,0);$('jerr').textContent='';enterLobby()}
   }catch(e){await leaveRoom();const t=e&&e.type;
     $('jerr').textContent=t==='peer-unavailable'?'Kein offenes Rennen mit diesem Code gefunden. Prüf den Code, und der Gastgeber muss das Spiel geöffnet lassen.':
@@ -1248,7 +1253,7 @@ function renderLobby(){
   const ps=peersList(),h=MP.host?null:hostPeer();
   const list=ps.map(p=>({d:sanD(p.presence.d),name:cleanName(p.presence.n)||'Fahrer',me:p.sameTab,host:p.presence.h===1,racing:p.presence.ph==='race'}));
   const key=JSON.stringify(list);if(key!==lobbyKey){lobbyKey=key;showroomSet(list)}
-  $('lcount').textContent=ps.length===1?'1 Fahrer in der Lobby':ps.length+' Fahrer in der Lobby';
+  $('lcount').textContent=(ps.length===1?'1 Fahrer':ps.length+' Fahrer')+' in der Lobby (bis zu '+MAXP+')';
   const tr=MP.host?MP.tr:clamp(num(h&&h.presence.tr,0)|0,0,TRACKS.length-1);
   const lp=MP.host?MP.lp:clamp(num(h&&h.presence.lp,3)|0,1,LAPMAX);
   lapsUI($('lblaps'),lp,MP.host?n=>{MP.lp=n;prof.set.laps=n;saveProfLocal();pres({lp:n});renderLobby()}:null);$('lblh').textContent=MP.host?'Runden':'Runden (wählt der Gastgeber)';
@@ -1268,7 +1273,7 @@ $('blink').onclick=()=>copyBtn($('blink'),'Fahr mit mir Turbo Ring! Code: '+MP.c
 $('bstart').onclick=()=>{if(!MP.host)return;MP.seq++;const ps=peersList();const slot=Math.max(0,ps.findIndex(p=>p.sameTab));pres({ph:'race',sq:MP.seq,tr:MP.tr,lp:MP.lp,pu:MP.pu,tu:MP.tu});MP.seen=MP.seq;beginMP(MP.tr,slot,MP.lp,MP.pu,MP.tu)};
 $('bleave').onclick=async()=>{await leaveRoom();toMenu()};
 $('blgar').onclick=()=>openGarage('lobby');
-function beginMP(tr,slot,lp,pu,tu){MP.inRace=true;startRace(tr,'mp',Math.min(slot,11),{laps:lp,pu:pu===0?0:1,tu:tu===0?0:1})}
+function beginMP(tr,slot,lp,pu,tu){MP.inRace=true;startRace(tr,'mp',Math.min(slot,MAXP-1),{laps:lp,pu:pu===0?0:1,tu:tu===0?0:1})}
 function mpTick(dt){
   if(!MP.r)return;
   if(!MP.host){
@@ -1972,7 +1977,7 @@ function world3D(T){
 const numTex={};
 function numberTex(n){return numTex[n]||(numTex[n]=texCanvas(64,64,(g)=>{g.fillStyle='#fff';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#111';g.font='800 36px Barlow,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),32,34)}))}
 function labelSprite(text,me){
-  const t=texCanvas(256,64,(g,w,h)=>{g.font='800 34px Barlow,sans-serif';const tw=Math.min(w-8,g.measureText(text).width+28);g.fillStyle=me?'#ffd21f':'rgba(10,10,14,.78)';rr(g,(w-tw)/2,6,tw,52,14);g.fill();g.fillStyle=me?'#101114':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,33)});
+  const t=texCanvas(256,64,(g,w,h)=>{let fs=34;g.font='800 34px Barlow,sans-serif';while(fs>20&&g.measureText(text).width+28>w-8){fs-=2;g.font='800 '+fs+'px Barlow,sans-serif'}const tw=Math.min(w-8,g.measureText(text).width+28);g.fillStyle=me?'#ffd21f':'rgba(10,10,14,.78)';rr(g,(w-tw)/2,6,tw,52,14);g.fill();g.fillStyle=me?'#101114':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,33)});
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false}));s.scale.set(0.16,0.04,1);s.renderOrder=10;return s;
 }
 // underglow: footprint per body [length, width, gap under the body above ride height], ufo is round
@@ -2451,13 +2456,15 @@ function initShowroom(){
 function showroomSet(list){
   SR.list=list;if(!SR.ok)return;
   while(SR.grp.children.length)SR.grp.remove(SR.grp.children[0]);
-  const n=list.length,gap=62;
-  list.forEach((o,i)=>{const c=car3D(o.d,SR.env);if(c.userData.top>24)c.scale.setScalar(24/c.userData.top+0.15);c.position.x=(i-(n-1)/2)*gap;c.userData.spin=n===1;
+  // more than 4 drivers: two staggered rows, the back row a little higher, smaller name tags
+  const n=list.length,gap=62,rows=n>4?2:1,per=Math.ceil(n/rows),ls=n>8?0.19:n>4?0.23:0.3;
+  list.forEach((o,i)=>{const c=car3D(o.d,SR.env);if(c.userData.top>24)c.scale.setScalar(24/c.userData.top+0.15);
+    const row=rows>1&&i>=per?1:0,k=row?i-per:i,m=row?n-per:per;c.position.x=(k-(m-1)/2)*gap+(row?gap/2*(m===per?1:0):0);c.position.z=rows>1?(row?-34:34):0;c.userData.spin=n===1;
     if(n>1)c.rotation.y=-Math.PI/2+0.5;
-    if(n>1||o.label){const s=labelSprite(o.name+(o.host?' · Gastgeber':''),o.me);s.position.y=c.userData.top+(n>1?16:6);s.scale.set(n>1?0.3:0.4,n>1?0.075:0.1,1);c.add(s);c.userData.label=s}
+    if(n>1||o.label){const s=labelSprite(o.name+(o.host?' · Gastgeber':''),o.me);s.position.y=c.userData.top+(n>1?16:6)+(row?10:0);s.scale.set(n>1?ls:0.4,n>1?ls/4:0.1,1);c.add(s);c.userData.label=s}
     const pl=new THREE.Mesh(new THREE.CylinderGeometry(32,34,2,40),new THREE.MeshStandardMaterial({color:o.me?'#ffd21f':'#3a3e46',metalness:0.5,roughness:0.4}));pl.position.y=-0.5;c.add(pl);c.userData.pl=pl;
     SR.grp.add(c)});
-  SR.fit=Math.max(1,n);
+  SR.fit=Math.max(1,n);SR.per=per;
 }
 function showroomResize(){if(!SR.cv||!SR.vis)return;const r=SR.vis.getBoundingClientRect();if(!r.width)return;const p=Math.min(2,devicePixelRatio||1);
   if(SR.ok){SR.ren.setPixelRatio(p);SR.ren.setSize(r.width,r.height,false);SR.cam.aspect=r.width/r.height;SR.cam.updateProjectionMatrix()}else{SR.cv.width=r.width*p;SR.cv.height=r.height*p}}
@@ -2474,7 +2481,7 @@ function showroomFrame(dt){
       if(SR.rev>0){SR.rev-=dt;const k=Math.min(1,SR.rev);SR.grp.position.y=Math.sin(performance.now()*0.09)*0.5*k;SR.rot+=dt*2.2*k}else SR.grp.position.y=0}
     else{SR.hemi.intensity=0.7;SR.sun.intensity=1.1;SR.grp.position.y=0;SR.spot.intensity=0}
     if(n>1)SR.grp.rotation.y=Math.sin(SR.rot*0.3)*0.04+SR.rot*0;
-    const span=Math.max(80,n*62),asp=SR.cam.aspect,dist=Math.max(span/asp*1.7,n===1?110:0)+30;
+    const span=Math.max(80,(SR.per||n)*62+(n>4?31:0)),asp=SR.cam.aspect,dist=Math.max(span/asp*1.7,n===1?110:0)+30;
     if(shop){SR.grp.scale.setScalar(1);shopFrame(dt)}
     else if(st){SR.grp.position.x=SR.grp.position.z=0;SR.grp.scale.setScalar(1);const z=Math.max(150,125/Math.min(1.6,asp)*0.85);SR.cam.position.set(0,38,z);SR.cam.lookAt(0,asp<1?16:12,0);SR.grp.children.forEach(c=>{const l=c.userData.label;if(l)l.scale.set(0.4*Math.min(1,asp*1.1),0.1*Math.min(1,asp*1.1),1)})}
     else{SR.grp.position.x=SR.grp.position.z=0;SR.grp.scale.setScalar(n===1?1.5:1);SR.cam.position.set(0,n===1?40:dist*0.45,n===1?105:dist);SR.cam.lookAt(0,n===1?8:10,0)}
