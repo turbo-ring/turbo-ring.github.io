@@ -221,7 +221,7 @@ td{padding:8px 6px;border-bottom:1px solid #e3e3e3}
 td:first-child{font-family:"Russo One",sans-serif;font-size:20px;width:2.2em}
 td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 tr.me td{background:#fff6cc}
-.set b{display:block;margin:12px 0 6px}
+.set b{display:block;margin:12px 0 6px}.devm{margin-top:16px;padding:12px 14px;border-radius:12px;background:#f4f1ff;border:2px dashed #8a6cff}.devm>b{margin-top:0}.devm .note{margin:4px 0 8px}.devr{flex-wrap:nowrap}.devr input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid #cfc6ff;font:700 16px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;display:none;color:#fff;font-family:"Russo One",sans-serif}
 #hud.on{display:block}
@@ -604,11 +604,11 @@ const GAR=[
 ];
 
 /* ================= profile & settings ================= */
-const prof={up:(()=>{const u=store.get('up',{});return u&&typeof u==='object'?u:{}})(),coins:Math.max(0,num(store.get('coins',0),0)),wins:num(store.get('wins',0),0),neon:num(store.get('neon',0),0),ufo:num(store.get('ufo',0),0),best:store.get('best',{})||{},name:store.get('name',''),d:sanD(store.get('design',{b:store.get('b',0)})),
+const prof={up:(()=>{const u=store.get('up',{});return u&&typeof u==='object'?u:{}})(),coins:Math.max(0,num(store.get('coins',0),0)),wins:num(store.get('wins',0),0),neon:num(store.get('neon',0),0),ufo:num(store.get('ufo',0),0),dev:num(store.get('dev',0),0)?1:0,best:store.get('best',{})||{},name:store.get('name',''),d:sanD(store.get('design',{b:store.get('b',0)})),
   set:Object.assign({cam:'chase',ks:1,touch:'on',sound:true,q:'hoch',diff:'mittel',laps:3,kItem:'Space',kHb:'ShiftLeft'},store.get('settings',{}))};
 // Gold paint belongs to the Gold-Edition: locked until the first win, so the gold car can't be rebuilt by hand
-const GOLDC=15;function goldGuard(d){if(!prof.wins){if(d.c===GOLDC)d.c=2;if(d.c2===GOLDC)d.c2=2}return d}
-if(!prof.wins&&(prof.d.c===GOLDC||prof.d.c2===GOLDC)){goldGuard(prof.d);store.set('design',prof.d)}
+const GOLDC=15;function goldGuard(d){if(!prof.wins&&!prof.dev){if(d.c===GOLDC)d.c=2;if(d.c2===GOLDC)d.c2=2}return d}
+if(!prof.wins&&!prof.dev&&(prof.d.c===GOLDC||prof.d.c2===GOLDC)){goldGuard(prof.d);store.set('design',prof.d)}
 const saveProfLocal=()=>{goldGuard(prof.d);store.set('design',prof.d);store.set('settings',prof.set)};
 const saveProf=()=>{saveProfLocal();if(typeof accSoon==='function')accSoon()};
 
@@ -2642,11 +2642,12 @@ function raceReward(place,ok,storyStars){if(S.rewarded||S.mode==='demo')return n
   const b=prof.d.b,u=tuneRec(b);u.xp+=xp;prof.coins+=co;saveTune();setTimeout(()=>accSoon(),150);
   return S.reward={co,xp,b}}
 function rewardShow(){const e=$('rrew'),r=S.reward;e.style.display=r?'':'none';if(!r)return;const k=r.co+':'+r.xp;if(e._k===k)return;e._k=k;e.innerHTML='<span>🪙 +'+r.co+' Münzen</span><span>⭐ +'+r.xp+' EP</span><small></small>';e.querySelector('small').textContent='Erfahrung für '+BODY[r.b]+' · Tuning in der Garage'}
-function tuneBuy(b,i){const u=tuneRec(b),s=u.n[i];if(s>=4)return;const ep=TUNE_EP[s],co=TUNE_CO[s];
+function tuneBuy(b,i){const u=tuneRec(b),s=u.n[i];if(s>=4)return;const ep=prof.dev?0:TUNE_EP[s],co=prof.dev?0:TUNE_CO[s];
   if(u.xp<ep||prof.coins<co){toast(u.xp<ep?'Zu wenig Erfahrung. Fahr mehr Rennen mit diesem Auto!':'Zu wenig Münzen');return}
   u.xp-=ep;prof.coins-=co;u.n[i]=s+1;saveTune();accSoon();sfx('pick');garage()}
 // buy stage 5 of branch i; if another branch has it, the first tap asks, the second resets that one (half of its price back) and buys the new one
 function tuneUlt(b,i){const u=tuneRec(b);if(u.n[i]<4||u.ult===i)return;const sw=u.ult>=0,back=sw?{ep:TUNE_U.ep/2,co:TUNE_U.co/2}:{ep:0,co:0};
+  if(prof.dev){tuPend=null;u.ult=i;saveTune();accSoon();sfx('boost');toast('Stufe 5 eingebaut (Entwicklermodus)');garage();return}
   if(u.xp+back.ep<TUNE_U.ep||prof.coins+back.co<TUNE_U.co){toast(u.xp+back.ep<TUNE_U.ep?'Zu wenig Erfahrung für Stufe 5':'Zu wenig Münzen für Stufe 5');tuPend=null;garage();return}
   if(sw&&tuPend!==b+':'+i){tuPend=b+':'+i;garage();return}
   tuPend=null;u.xp+=back.ep-TUNE_U.ep;prof.coins+=back.co-TUNE_U.co;u.ult=i;saveTune();accSoon();sfx('boost');toast(sw?'Gewechselt! Stufe 5 ist jetzt eingebaut':'Ultimative Stufe 5 eingebaut!');garage()}
@@ -2654,21 +2655,21 @@ function pct(x){return '+'+(Math.round(x*1000)/10).toString().replace('.',',')+'
 function tuneUI(body){const b=prof.d.b,u=tuneRec(b),sp=TUNE_SP[TUNE_OF[b]||'allround'];
   const hd=document.createElement('div');hd.className='tu-hd';
   hd.innerHTML='<div><small>Tuning für</small><b></b></div><div class="tu-wal"><span class="tu-ep"></span><span class="tu-co"></span></div>';
-  hd.querySelector('b').textContent=BODY[b];hd.querySelector('.tu-ep').textContent='⭐ '+Math.floor(u.xp)+' EP';hd.querySelector('.tu-co').textContent='🪙 '+prof.coins;body.append(hd);
+  hd.querySelector('b').textContent=BODY[b];hd.querySelector('.tu-ep').textContent=prof.dev?'🛠️ Entwicklermodus':'⭐ '+Math.floor(u.xp)+' EP';hd.querySelector('.tu-co').textContent=prof.dev?'alles gratis':'🪙 '+prof.coins;body.append(hd);
   const n=document.createElement('p');n.className='note';n.style.margin='0 0 8px';n.textContent='Jedes Auto sammelt in Rennen eigene Erfahrung (EP). Mit EP und Münzen schaltest du die Stufen frei, von unten nach oben. Der vierte Zweig ist nur für diesen Autotyp. Die goldene Stufe 5 ist ultimativ: Du kannst immer nur einen Zweig auf Stufe 5 haben.';body.append(n);
   const tr=document.createElement('div');tr.className='tu-tree';
   [...TUNE_BR,{name:sp.name,ic:sp.ic,what:sp.what,sp:1}].forEach((br,i)=>{const col=document.createElement('div');col.className='tu-col'+(br.sp?' sp':'');
     const h=document.createElement('div');h.className='tu-h';h.innerHTML='<i></i><b></b><small></small>';h.querySelector('i').textContent=br.ic;h.querySelector('b').textContent=br.name;h.querySelector('small').textContent=br.what;col.append(h);
-    {const un=br.sp?sp.un:br.un,uh=u.ult===i,ready=u.n[i]>=4,pend=tuPend===b+':'+i,other=u.ult>=0&&!uh,can=ready&&u.xp+(other?TUNE_U.ep/2:0)>=TUNE_U.ep&&prof.coins+(other?TUNE_U.co/2:0)>=TUNE_U.co;
+    {const un=br.sp?sp.un:br.un,uh=u.ult===i,ready=u.n[i]>=4,pend=tuPend===b+':'+i,other=u.ult>=0&&!uh,can=ready&&(prof.dev||u.xp+(other?TUNE_U.ep/2:0)>=TUNE_U.ep&&prof.coins+(other?TUNE_U.co/2:0)>=TUNE_U.co);
       const ue=br.sp?Object.entries(sp.fx).map(([k,v])=>(k==='spin'?'-'+Math.round(v*TUNE_UX*100)+' % Schleudern':pct(v*TUNE_UX)+' '+({drift:'Drift-Boost',nitro:'Boost',off:'Gelände',wet:'Nässe-Grip',top:'Tempo',acc:'Beschl.',grip:'Grip'}[k]))).join(', '):pct(br.u);
       const nd=document.createElement('button');nd.type='button';nd.className='tu-n ult'+(uh?' have':pend?' pend':ready?(can?' next can':' next'):' lock');
       nd.innerHTML='<b></b><small></small><em></em>';nd.querySelector('b').textContent='★ Stufe 5 · '+un;nd.querySelector('small').textContent=ue;
-      nd.querySelector('em').textContent=uh?'✓ eingebaut':!ready?'🔒 erst Stufe 4':pend?'Nochmal tippen: '+(u.ult<3?TUNE_BR[u.ult].name:sp.name)+' zurücksetzen (½ zurück) und kaufen':other?'Wechseln · '+TUNE_U.ep+' EP · '+TUNE_U.co+' 🪙':TUNE_U.ep+' EP · '+TUNE_U.co+' 🪙';
+      nd.querySelector('em').textContent=uh?'✓ eingebaut':!ready?'🔒 erst Stufe 4':pend&&!prof.dev?'Nochmal tippen: '+(u.ult<3?TUNE_BR[u.ult].name:sp.name)+' zurücksetzen (½ zurück) und kaufen':prof.dev?(other?'Wechseln · gratis':'Gratis einbauen'):other?'Wechseln · '+TUNE_U.ep+' EP · '+TUNE_U.co+' 🪙':TUNE_U.ep+' EP · '+TUNE_U.co+' 🪙';
       if(ready&&!uh)nd.onclick=()=>tuneUlt(b,i);else nd.disabled=!uh;col.append(nd)}
-    for(let s=3;s>=0;s--){const nd=document.createElement('button');nd.type='button';const have=u.n[i]>s,next=u.n[i]===s,can=next&&u.xp>=TUNE_EP[s]&&prof.coins>=TUNE_CO[s];
+    for(let s=3;s>=0;s--){const nd=document.createElement('button');nd.type='button';const have=u.n[i]>s,next=u.n[i]===s,can=next&&(prof.dev||u.xp>=TUNE_EP[s]&&prof.coins>=TUNE_CO[s]);
       nd.className='tu-n'+(have?' have':next?(can?' next can':' next'):' lock');
       const eff=br.sp?Object.entries(sp.fx).map(([k,v])=>(k==='spin'?'-'+Math.round(v*100)+' % Schleudern':k==='drift'?pct(v)+' Drift-Boost':k==='nitro'?pct(v)+' Boost':k==='off'?pct(v)+' Gelände':k==='wet'?pct(v)+' Nässe-Grip':k==='top'?pct(v)+' Tempo':k==='acc'?pct(v)+' Beschl.':pct(v)+' Grip')).join(', '):pct(br.v[s]);
-      nd.innerHTML='<b></b><small></small><em></em>';nd.querySelector('b').textContent='Stufe '+(s+1);nd.querySelector('small').textContent=eff;nd.querySelector('em').textContent=have?'✓ eingebaut':next?TUNE_EP[s]+' EP · '+TUNE_CO[s]+' 🪙':'🔒';
+      nd.innerHTML='<b></b><small></small><em></em>';nd.querySelector('b').textContent='Stufe '+(s+1);nd.querySelector('small').textContent=eff;nd.querySelector('em').textContent=have?'✓ eingebaut':next?(prof.dev?'Gratis':TUNE_EP[s]+' EP · '+TUNE_CO[s]+' 🪙'):'🔒';
       if(next)nd.onclick=()=>tuneBuy(b,i);else nd.disabled=!have;col.append(nd)}
     tr.append(col)});
   body.append(tr);
@@ -2754,7 +2755,7 @@ function garage(){
     if(it.opts)it.opts.forEach((n,i)=>{if(it.only&&!it.only.includes(i))return;const b=document.createElement('button');b.type='button';const pr=it.k==='f'&&i===4?PRESETS.find(x=>x.gold):it.k==='b'&&i>=6?PRESETS.find(x=>x.cls==='Custom Cars'&&x.d.b===i):null,lk=pr&&presetLocked(pr);
       b.textContent=(lk?'🔒 ':'')+n;b.className=(i===prof.d[it.k]?'sel':'')+(lk?' lk':'');
       b.onclick=lk?()=>preview(sanD(Object.assign({},prof.d,it.k==='b'?pr.d:{f:4})),n,lockText(pr)):()=>set(it.k,i);box.append(b)});
-    if(it.sw)it.sw.forEach((c,i)=>{const b=document.createElement('button');b.type='button';const glk=(it.k==='c'||it.k==='c2')&&i===GOLDC&&!prof.wins;b.className='sw'+(i===prof.d[it.k]?' sel':'')+(glk?' lk':'');b.style.background=it.k==='g'&&i===0?'repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)':c[1];b.title=c[0];b.setAttribute('aria-label',c[0]);b.onclick=()=>set(it.k,i);
+    if(it.sw)it.sw.forEach((c,i)=>{const b=document.createElement('button');b.type='button';const glk=(it.k==='c'||it.k==='c2')&&i===GOLDC&&!prof.wins&&!prof.dev;b.className='sw'+(i===prof.d[it.k]?' sel':'')+(glk?' lk':'');b.style.background=it.k==='g'&&i===0?'repeating-linear-gradient(45deg,#ddd 0 6px,#fff 6px 12px)':c[1];b.title=c[0];b.setAttribute('aria-label',c[0]);b.onclick=()=>set(it.k,i);
       if(glk){b.textContent='🔒';b.title=b.ariaLabel='Gold (gesperrt)';b.onclick=()=>preview(sanD(Object.assign({},prof.d,{[it.k]:i})),'Goldlack','Die Farbe Gold gehört zur Gold-Edition. Gewinne ein Rennen, um sie freizuschalten.')}
       box.append(b)});
     if(it.num){box.className='num';const m=document.createElement('button');m.type='button';m.textContent='−';const inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=99;inp.value=prof.d.n;const p=document.createElement('button');p.type='button';p.textContent='+';
@@ -2765,7 +2766,7 @@ function garage(){
 }
 function storyDone(){return ST.ch>=5}
 function storyStars(k){return ST.stars.slice(k?5:0,k?10:5).reduce((a,b)=>a+(b|0),0)}
-function presetLocked(pr){return pr.fuchs&&ST.ch<7||pr.eis&&ST.ch<9||pr.hyper&&ST.ch<10||pr.kueste&&storyStars(1)<15||pr.gold&&!prof.wins||pr.neon&&!prof.neon||pr.ufo&&!prof.ufo||pr.ultra&&!storyDone()||pr.vex&&storyStars()<15}
+function presetLocked(pr){if(prof.dev)return false;return pr.fuchs&&ST.ch<7||pr.eis&&ST.ch<9||pr.hyper&&ST.ch<10||pr.kueste&&storyStars(1)<15||pr.gold&&!prof.wins||pr.neon&&!prof.neon||pr.ufo&&!prof.ufo||pr.ultra&&!storyDone()||pr.vex&&storyStars()<15}
 function lockText(pr){return pr.fuchs?'Gesperrt: Schaffe die Rallye im Dünenmeer (Storymodus, Kapitel 2).':pr.eis?'Gesperrt: Gewinne das Eisduell gegen Vex (Storymodus, Kapitel 2).':pr.hyper?'Gesperrt: Werde Weltmeister in Kapitel 2 des Storymodus.':pr.kueste?'Gesperrt: Hole dir alle 15 Sterne in Kapitel 2. Du hast '+storyStars(1)+' von 15.':pr.ultra?'Gesperrt: Schließe Kapitel 1 des Storymodus ab und werde Ultra Turbo Racer.':pr.vex?'Gesperrt: Hole dir alle 15 Sterne in Kapitel 1 des Storymodus. Du hast '+storyStars()+' von 15.':pr.ufo?'Gesperrt: Irgendwo am Waldpfad wartet jemand auf dich. Halte die Augen offen.':pr.neon?'Gesperrt: Fahre auf irgendeiner Strecke 3 Runden in unter 55 Sekunden.':'Gesperrt: Gewinne ein Rennen auf Platz 1.'}
 function preview(d,title,cond){showroomSet([{d,name:'',me:false}]);SR.rot=0.6;$('gpt').textContent='🔒 Vorschau: '+title;$('gpc').textContent=cond;$('gprev').classList.add('on')}
 function endPreview(){if(!$('gprev').classList.contains('on'))return;$('gprev').classList.remove('on');showroomSet([{d:prof.d,name:prof.name||'Du',me:true}])}
@@ -2795,7 +2796,30 @@ function settings(){
    o.append(d,n);b.append(h,o)}
   const pv=document.createElement('div');pv.className='row';pv.style.marginTop='12px';
   ['◀','▶','▲','▼'].forEach(t=>{const k=document.createElement('span');k.className='k';k.style.background='#101114';k.textContent=t;pv.append(k)});b.append(pv);
+  if(devOpen||prof.dev)devUI(b);
 }
+// hidden developer menu: tap the "Einstellungen" heading 5 times quickly; the right code unlocks every car and makes tuning free
+let devOpen=false,devTaps=[],devErr='';
+const DEVH='4ac8a1aa';
+function devHash(t){let h=0x811c9dc5;for(const ch of t.toUpperCase().replace(/[^A-Z0-9]/g,''))h=Math.imul(h^ch.charCodeAt(0),0x01000193)>>>0;return h.toString(16).padStart(8,'0')}
+function devUI(b){const w=document.createElement('div');w.className='devm';const h=document.createElement('b');h.textContent='🛠️ Entwicklercode';w.append(h);
+  if(prof.dev){const n=document.createElement('p');n.className='note';n.textContent='Entwicklermodus ist an: Alle Autos und Designs sind frei, Tuning kostet nichts.';
+    const all=document.createElement('button');all.type='button';all.className='ghost';all.textContent='Alle Tuning-Stufen einbauen';all.onclick=devTuneAll;
+    const off=document.createElement('button');off.type='button';off.className='ghost';off.textContent='Entwicklermodus ausschalten';off.onclick=()=>devSet(0);
+    const r=document.createElement('div');r.className='row';r.append(all,off);w.append(n,r)}
+  else{const r=document.createElement('div');r.className='row devr';const i=document.createElement('input');i.type='text';i.id='devcode';i.placeholder='Code eingeben';i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.maxLength=24;
+    const go=document.createElement('button');go.type='button';go.className='pri';go.textContent='Einlösen';
+    const try_=()=>{if(devHash(i.value)===DEVH){devErr='';devSet(1)}else{devErr='Falscher Code';sfx('hit');settings();const j=$('devcode');if(j)j.focus()}};
+    go.onclick=try_;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')try_()};i.onkeyup=e=>e.stopPropagation();r.append(i,go);w.append(r);
+    if(devErr){const n=document.createElement('p');n.className='note';n.style.color='#d8370f';n.textContent=devErr;w.append(n)}}
+  b.append(w)}
+function devSet(on){prof.dev=on?1:0;store.set('dev',prof.dev);
+  if(!on){goldGuard(prof.d);if(bodyLocked(prof.d.b)){prof.d.b=0;toast('Entwicklermodus aus. Gesperrte Autos sind wieder gesperrt.')}else toast('Entwicklermodus aus')}
+  else{sfx('fanfare');toast('Entwicklercode angenommen! Alle Autos und Tuning-Optionen sind frei.')}
+  saveProf();if(typeof showroomSet==='function'&&cur==='set')showroomSet([{d:prof.d,name:prof.name||'Du',me:true}]);settings()}
+function bodyLocked(b){const pr=PRESETS.find(x=>x.cls==='Custom Cars'&&x.d.b===b);return !!(pr&&presetLocked(pr))}
+function devTuneAll(){for(let b=0;b<BODY.length;b++){const u=tuneRec(b);u.n=[4,4,4,4];if(u.ult<0)u.ult=0}saveTune();accSoon();sfx('boost');toast('Alle Autos haben jetzt Stufe 4 in jedem Zweig und eine Stufe 5')}
+$('s-set').querySelector('h2').addEventListener('click',()=>{const n=performance.now();devTaps=devTaps.filter(t=>n-t<4000);devTaps.push(n);if(devTaps.length>=5&&!devOpen){devOpen=true;devTaps=[];settings();const j=$('devcode');if(j)j.focus()}});
 // keyboard hints in the race HUD: only on devices with a mouse or trackpad
 function keyHints(){const a=keyName(prof.set.kItem),h=keyName(prof.set.kHb);$('khik').textContent=a;$('khdk').textContent=h;$('kitk').textContent=a;$('khbk').textContent=h;
   $('hud').classList.toggle('kbd',matchMedia('(any-pointer: fine)').matches)}
