@@ -151,9 +151,13 @@ input{font:800 18px Barlow,sans-serif;min-height:48px;padding:8px 14px;border:2p
 .sw{width:44px;height:44px;padding:0!important;border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 0 0 1px #ccc}
 .sw.sel{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--yel)}
 #s-gar .card{width:min(1100px,100%);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+/* close button: stays in the top right corner while the garage scrolls */
+#bgarx{grid-column:1/-1;justify-self:end;position:sticky;top:0;z-index:6;width:44px;height:44px;min-height:0;padding:0;margin:-8px -8px -56px 0;border-radius:50%;display:grid;place-items:center;background:var(--ink);box-shadow:0 0 0 3px var(--paper),0 4px 12px rgba(0,0,0,.35)}
+#bgarx svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round}
+#s-gar .tabs{padding-right:44px}
 @media(min-width:861px){#s-gar .slot{aspect-ratio:4/3}}
-@media(max-width:860px){#s-gar .card{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:960px) and (max-height:560px) and (orientation:landscape){#s-gar{padding:8px}#s-gar .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:12px 14px}#s-gar .card h2{font-size:22px;margin-bottom:6px}#s-gar .slot{aspect-ratio:16/10}}
+@media(max-width:860px){#s-gar .card{grid-template-columns:minmax(0,1fr)}#s-gar .tabs{padding-right:0}}
+@media(max-width:960px) and (max-height:560px) and (orientation:landscape){#s-gar{padding:8px}#s-gar .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:12px 14px}#s-gar .card h2{font-size:22px;margin-bottom:6px}#s-gar .slot{aspect-ratio:16/10}#s-gar .tabs{padding-right:44px}#bgarx{margin:-4px -6px -54px 0}}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .tabs button{min-height:40px;padding:6px 12px;font-size:14px;background:#eef0f3;color:var(--ink)}
 .tabs button.sel{background:var(--red);color:#fff}
@@ -235,16 +239,17 @@ tr.me td{background:#fff6cc}
 #rpm i{width:9px;height:12px;border-radius:2px;background:rgba(255,255,255,.18)}
 #rpm i.on{background:#2fd65a}#rpm i.on.w{background:var(--yel)}#rpm i.on.r{background:#ff3b30}
 #gear{font-size:14px;font-family:Barlow,sans-serif;font-weight:800;opacity:.85}
-#mini{position:absolute;right:12px;top:118px;width:160px;height:120px;background:rgba(10,10,14,.55);border-radius:14px}
+#mini{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:132px;height:99px;background:rgba(10,10,14,.55);border-radius:14px}
 #fshint{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(5,6,10,.7)}#fshint.on{display:grid}#fshint .card{max-width:460px;gap:10px;max-height:calc(100dvh - 24px);overflow:auto}#fshint h2{font-size:22px;margin:0}#fshint p,#fshint ol{font-size:15px}
-#pause{position:absolute;top:12px;left:50%;transform:translateX(-50%);pointer-events:auto;min-height:44px;background:var(--glass);font-size:15px}
-#cam{position:absolute;top:64px;left:50%;transform:translateX(-50%);pointer-events:auto;min-height:40px;background:var(--glass);font-size:14px;padding:6px 14px}
-#lights{position:absolute;top:22%;left:50%;transform:translateX(-50%);display:none;gap:16px;background:#111;border-radius:22px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#hbtn{position:absolute;top:118px;right:12px;display:grid;gap:8px;width:170px}
+.kx{display:none}#hud.kbd .kx{display:inline}
+#hbtn button{pointer-events:auto;min-height:42px;background:var(--glass);font-size:14px;padding:6px 10px}
+#lights{position:absolute;top:max(22%,118px);left:50%;transform:translateX(-50%);display:none;gap:16px;background:#111;border-radius:22px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #lights.on{display:flex}
 #lights i{width:64px;height:64px;border-radius:50%;background:#2a2a2e;box-shadow:inset 0 -6px 0 rgba(0,0,0,.4)}
 #lights i.r{background:#ff2b2b;box-shadow:0 0 28px #ff2b2b}
 #lights i.g{background:#2fff6a;box-shadow:0 0 28px #2fff6a}
-#cd{position:absolute;left:0;right:0;top:calc(22% + 110px);text-align:center;font-size:clamp(50px,12vw,110px);color:var(--yel);text-shadow:0 6px 0 #000;pointer-events:none}
+#cd{position:absolute;left:0;right:0;top:calc(max(22%,118px) + 110px);text-align:center;font-size:clamp(50px,12vw,110px);color:var(--yel);text-shadow:0 6px 0 #000;pointer-events:none}
 #toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:clamp(28px,6vw,46px);color:#fff;text-shadow:0 4px 0 #000;white-space:nowrap;transition:opacity .3s;opacity:0}
 #vign{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,255,255,.22) 100%);transition:opacity .2s}
 .pad{position:absolute;bottom:16px;display:flex;gap:10px;pointer-events:auto}
@@ -286,7 +291,9 @@ tr.me td{background:#fff6cc}
 #kitem small{margin:0}
 #kitem.has{background:rgba(255,210,31,.3)}
 #hud.notouch .pad{display:none}
-@media(max-width:600px){#mini{width:110px;height:84px;top:104px}#hl{gap:10px}#hl div{font-size:19px}#hspd{font-size:30px}#hr{min-width:0}#lights i{width:44px;height:44px}}
+@media(max-width:600px){#mini{width:96px;height:72px;top:92px}#hbtn{top:92px;width:auto}#hbtn button{min-height:38px;font-size:12px;padding:4px 10px}#lights{top:max(22%,170px)}#cd{top:calc(max(22%,170px) + 90px)}#hl{gap:9px;padding:8px 10px}#hl div{font-size:18px}#hspd{font-size:24px}#hr{min-width:0}#rpm{display:none}#lights i{width:44px;height:44px}}
+@media(max-height:520px) and (min-width:601px){#mini{width:112px;height:84px;top:8px}#hbtn{top:112px;width:auto;grid-auto-flow:column}#hbtn button{min-height:38px;font-size:12px;padding:4px 10px}#lights{top:100px;padding:10px 14px}#lights i{width:44px;height:44px}#cd{top:170px}}
+@media(max-height:520px) and (max-width:780px){#hl{gap:10px;padding:6px 10px}#hl div{font-size:17px}#hl small{font-size:10px}#hr{min-width:0}#hspd{font-size:30px}#rpm i{width:7px}}
 @media(prefers-reduced-motion:reduce){#toast,#vign{transition:none}}
 /* story mode */
 .kick{display:inline-block;font:800 12px Barlow,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#0b0c10;background:var(--yel);padding:5px 12px;border-radius:999px}
@@ -342,9 +349,8 @@ tr.me td{background:#fff6cc}
 .tr-w i:nth-child(2n){animation-delay:.15s}.tr-w i:nth-child(3n){animation-delay:.3s}@keyframes trw{to{height:17px}}
 .tr-k{font:700 11px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.15em;opacity:.7;margin-left:auto;white-space:nowrap}
 .tr-t{padding:6px 14px 14px;font:600 17px/1.35 Barlow,sans-serif;min-height:2.7em}
-#radio{position:absolute;left:50%;top:112px;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-20px);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;z-index:5}
+#radio{position:absolute;left:50%;top:120px;width:min(520px,calc(100vw - 24px));transform:translate(-50%,-20px);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none;z-index:5}
 #radio.on{transform:translate(-50%,0);opacity:1}
-#cam{transition:opacity .2s}body:has(#radio.on) #cam{opacity:0;pointer-events:none}
 #s-res .card{max-height:calc(100dvh - 20px);overflow:auto}#rbtn{position:sticky;bottom:-22px;background:var(--paper);padding:8px 0 4px}
 @media(max-height:520px){#s-res .card{padding:14px 18px}#s-res h2{font-size:24px;margin-bottom:4px}#rtab td{padding-top:3px;padding-bottom:3px}#rbtn{bottom:-14px}}
 #copbar{position:absolute;left:50%;top:auto;bottom:118px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(10,11,15,.85);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
@@ -353,7 +359,8 @@ tr.me td{background:#fff6cc}
 #radio.jam .tr-t,.rbx.jam .tr-t{animation:jam .14s steps(2) infinite}#radio.jam .tr-pic,.rbx.jam .tr-pic{filter:grayscale(1) contrast(1.5) brightness(.8)}@keyframes jam{50%{opacity:.5;transform:translateX(2px)}}
 #copbar.on{display:flex}#copst{font:700 13px Barlow,sans-serif;font-style:normal;white-space:nowrap}#copbar.lost{background:rgba(16,90,40,.88)}#copbar span{width:150px;height:10px;border-radius:9px;background:#2a2d35;overflow:hidden}
 #copbar i{display:block;height:100%;width:var(--h,0%);background:linear-gradient(90deg,#2f6bff,#ff2b2b)}#copbar.hot{animation:cph .4s infinite alternate}@keyframes cph{to{box-shadow:0 0 0 3px #ff2b2b}}
-@media(max-width:760px),(max-height:520px){#radio{top:58px;width:min(420px,calc(100vw - 16px))}#radio .tr-pic{min-height:70px}#radio{grid-template-columns:64px 1fr}#radio .tr-t{font-size:14px;padding:4px 10px 10px}#radio .tr-k{display:none}#copbar{top:auto;bottom:120px}#sbar{bottom:120px;font-size:13px;padding:5px 12px}#sbar em{font-size:13px}}
+@media(max-width:760px),(max-height:520px){#radio{top:180px;width:min(420px,calc(100vw - 16px))}#radio .tr-pic{min-height:70px}#radio{grid-template-columns:64px 1fr}#radio .tr-t{font-size:14px;padding:4px 10px 10px}#radio .tr-k{display:none}#copbar{top:auto;bottom:120px}#sbar{bottom:120px;font-size:13px;padding:5px 12px}#sbar em{font-size:13px}}
+@media(max-height:520px) and (min-width:601px){#radio{left:12px;top:76px;width:min(340px,42vw);transform:translate(0,-20px)}#radio.on{transform:none}}
 #s-talk{background:linear-gradient(180deg,rgba(6,7,10,.55),rgba(6,7,10,.92))}
 #tk-kick{justify-self:start}
 #s-talk .tk-wrap{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));display:grid;gap:12px}
@@ -377,8 +384,7 @@ tr.me td{background:#fff6cc}
   </div>
   <div id="hr" class="hb"><span id="hspd">0</span> <small style="display:inline">km/h</small><div id="gear">Gang 1</div><div id="rpm"></div></div>
   <canvas id="mini"></canvas>
-  <button id="pause" type="button">Pause (Esc)</button>
-  <button id="cam" type="button">Kamera (C)</button>
+  <div id="hbtn"><button id="pause" type="button">Pause<span class="kx"> (Esc)</span></button><button id="cam" type="button">Kamera<span class="kx"> (C)</span></button></div>
   <div id="lights"><i></i><i></i><i></i></div>
   <div id="cd"></div>
   <div id="toast"></div>
@@ -463,6 +469,7 @@ tr.me td{background:#fff6cc}
 
 <section class="scr" id="s-gar">
   <div class="card">
+    <button id="bgarx" type="button" aria-label="Garage schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="col" style="align-content:start">
       <h2>Garage</h2>
       <div class="slot" data-slot="gar"><div id="gskip">Tippen zum Überspringen</div><div id="gprev"><b id="gpt"></b><span id="gpc"></span><button type="button" id="gpback">Zurück zu meinem Auto</button></div></div>
@@ -788,7 +795,7 @@ function placeGrid(T,car,slot){
   car.idx=i;car.prog=car.pp=i/T.N;car.lap=-1;car.mask=15;car.fin=0;car.best=null;car.lapStart=0;
 }
 function startRace(ti,mode,slot,opt){
-  const T=build(TRACKS[ti]);const newTrack=S.T!==T;S.T=T;S.ti=ti;S.mode=mode;S.r3=!!(opt&&opt.r3);S.story=opt&&opt.story||null;S.chase=null;S.rally=null;S.wx=0;S.storm=0;$('sbar').classList.remove('on','hot');
+  const T=build(TRACKS[ti]);const newTrack=S.T!==T;S.T=T;S.ti=ti;S.mode=mode;S.tempo=mode==='solo'?(isPhone()?PHONE_T:1):mode==='mp'?num(opt&&opt.te,1):1;S.r3=!!(opt&&opt.r3);S.story=opt&&opt.story||null;S.chase=null;S.rally=null;S.wx=0;S.storm=0;$('sbar').classList.remove('on','hot');
   S.items=S.story||mode==='demo'?true:!(opt&&opt.pu===0);$('hud').classList.toggle('nopu',!S.items);S.open=false;LAPS=S.story?({scrap:6,r3:5,chase:3,trial:3,final:10,cup:4,rally:3,rain:3,duel:4,season:7}[S.story.kind]||3):clamp(num(opt&&opt.laps,3)|0,1,LAPMAX);if(typeof radioClear==='function')radioClear();$('copbar').classList.remove('on','lost','hot');S.cars=[];S.rem.clear();S.paused=false;S.resAt=0;
   hud.it=undefined;S.boxes=S.items?T.boxRows.flat().map(b=>({x:b.x,y:b.y,t:0})):[];S.ban=[];S.hit=new Set();S.myHits=[];S.banN=0;S.rewarded=false;S.reward=null;
   const r=rng(ti*31+7);
@@ -1201,7 +1208,7 @@ function peersList(){
   return MP.r.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.n==='string').slice().sort((a,b)=>(b.presence.h===1)-(a.presence.h===1)||(a.peer<b.peer?-1:1));
 }
 const hostPeer=()=>peersList().find(p=>p.presence.h===1&&!p.sameTab)||null;
-const myPres=()=>({n:prof.name||'Fahrer',d:prof.d});
+const myPres=()=>({n:prof.name||'Fahrer',d:prof.d,ho:isPhone()?1:null});
 const MAXP=12; // drivers per lobby: the start grid has 12 places
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const u=new Uint32Array(5);crypto.getRandomValues(u);for(const v of u)s+=A[v%A.length];return s}
 async function openRoom(code,host){
@@ -1253,7 +1260,7 @@ function renderLobby(){
   const ps=peersList(),h=MP.host?null:hostPeer();
   const list=ps.map(p=>({d:sanD(p.presence.d),name:cleanName(p.presence.n)||'Fahrer',me:p.sameTab,host:p.presence.h===1,racing:p.presence.ph==='race'}));
   const key=JSON.stringify(list);if(key!==lobbyKey){lobbyKey=key;showroomSet(list)}
-  $('lcount').textContent=(ps.length===1?'1 Fahrer':ps.length+' Fahrer')+' in der Lobby (bis zu '+MAXP+')';
+  $('lcount').textContent=(ps.length===1?'1 Fahrer':ps.length+' Fahrer')+' in der Lobby (bis zu '+MAXP+')'+(lobbyTempo(ps)<1?' · Handy dabei: alle fahren etwas langsamer':'');
   const tr=MP.host?MP.tr:clamp(num(h&&h.presence.tr,0)|0,0,TRACKS.length-1);
   const lp=MP.host?MP.lp:clamp(num(h&&h.presence.lp,3)|0,1,LAPMAX);
   lapsUI($('lblaps'),lp,MP.host?n=>{MP.lp=n;prof.set.laps=n;saveProfLocal();pres({lp:n});renderLobby()}:null);$('lblh').textContent=MP.host?'Runden':'Runden (wählt der Gastgeber)';
@@ -1270,17 +1277,21 @@ const copyBtn=(b,txt,label)=>navigator.clipboard.writeText(txt).then(()=>{b.text
 const inviteUrl=()=>location.origin+location.pathname+'#join-'+MP.code;
 $('bcopy').onclick=()=>copyBtn($('bcopy'),MP.code,'Code kopieren');
 $('blink').onclick=()=>copyBtn($('blink'),'Fahr mit mir Turbo Ring! Code: '+MP.code+' '+inviteUrl(),'Einladungslink');
-$('bstart').onclick=()=>{if(!MP.host)return;MP.seq++;const ps=peersList();const slot=Math.max(0,ps.findIndex(p=>p.sameTab));pres({ph:'race',sq:MP.seq,tr:MP.tr,lp:MP.lp,pu:MP.pu,tu:MP.tu});MP.seen=MP.seq;beginMP(MP.tr,slot,MP.lp,MP.pu,MP.tu)};
+$('bstart').onclick=()=>{if(!MP.host)return;MP.seq++;const ps=peersList();const slot=Math.max(0,ps.findIndex(p=>p.sameTab));const te=lobbyTempo(ps);pres({ph:'race',sq:MP.seq,tr:MP.tr,lp:MP.lp,pu:MP.pu,tu:MP.tu,te});MP.seen=MP.seq;beginMP(MP.tr,slot,MP.lp,MP.pu,MP.tu,te)};
 $('bleave').onclick=async()=>{await leaveRoom();toMenu()};
 $('blgar').onclick=()=>openGarage('lobby');
-function beginMP(tr,slot,lp,pu,tu){MP.inRace=true;startRace(tr,'mp',Math.min(slot,MAXP-1),{laps:lp,pu:pu===0?0:1,tu:tu===0?0:1})}
+// phones race in slower time: the whole race (cars, rivals, clock) runs at PHONE_T, so lap times stay comparable.
+// In a lobby everyone uses the same tempo; the host sends it with the start.
+const PHONE_T=0.85,isPhone=()=>matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=600;
+const lobbyTempo=ps=>ps.some(p=>p.presence.ho===1)?PHONE_T:1;
+function beginMP(tr,slot,lp,pu,tu,te){MP.inRace=true;startRace(tr,'mp',Math.min(slot,MAXP-1),{laps:lp,pu:pu===0?0:1,tu:tu===0?0:1,te})}
 function mpTick(dt){
   if(!MP.r)return;
   if(!MP.host){
     const h=hostPeer();
     if(!h){MP.hostGone+=dt;if(MP.hostGone>(room&&room.isPeer?14:4)){leaveRoom();toMenu();$('mpnote').textContent='Der Gastgeber hat das Rennen verlassen.'}return}
     MP.hostGone=0;const hp=h.presence,sq=num(hp.sq,0);
-    if(hp.ph==='race'&&sq!==MP.seen&&(cur==='lobby'||cur==='res')){MP.seen=sq;MP.seq=sq;const ps=peersList();beginMP(clamp(num(hp.tr,0)|0,0,TRACKS.length-1),Math.max(0,ps.findIndex(p=>p.sameTab)),clamp(num(hp.lp,3)|0,1,LAPMAX),hp.pu===0?0:1,hp.tu===0?0:1)}
+    if(hp.ph==='race'&&sq!==MP.seen&&(cur==='lobby'||cur==='res')){MP.seen=sq;MP.seq=sq;const ps=peersList();beginMP(clamp(num(hp.tr,0)|0,0,TRACKS.length-1),Math.max(0,ps.findIndex(p=>p.sameTab)),clamp(num(hp.lp,3)|0,1,LAPMAX),hp.pu===0?0:1,hp.tu===0?0:1,clamp(num(hp.te,1),0.5,1))}
     if(hp.ph==='lobby'&&cur==='res')enterLobby();
   }
   if(S.mode==='mp'&&MP.inRace){
@@ -1354,7 +1365,7 @@ function hud(){
 }
 function frame(ts){
   const dt=Math.min(0.05,(ts-last)/1000);last=ts;
-  if(S.T&&!(S.paused&&S.mode==='solo'))step(dt);
+  if(S.T&&!(S.paused&&S.mode==='solo'))step(S.phase==='race'?dt*S.tempo:dt);
   mpTick(dt);
   if(S.T){
     if(view==='2d')render2D();else render3D(dt);
@@ -2426,7 +2437,7 @@ function drawGauges(ck,m){
 function applyView(){
   const c=prof.set.cam;view=!R3.ok?'2d':(S.mode==='demo'?(c==='top'?'2d':'chase'):(c==='top'?'2d':c));
   cv.style.display=view==='2d'?'block':'none';$('gl').style.display=view==='2d'?'none':'block';
-  $('cam').textContent='Kamera: '+({top:'Draufsicht',chase:'Verfolger',ego:'Cockpit'}[view==='2d'?'top':view])+' (C)';
+  $('cam').innerHTML='Kamera: '+({top:'Draufsicht',chase:'Verfolger',ego:'Cockpit'}[view==='2d'?'top':view])+'<span class="kx"> (C)</span>';
   S.cam.init=true;
 }
 function cycleCam(){if(!R3.ok){toast('3D wird nicht unterstützt');return}const o=['chase','ego','top'];prof.set.cam=o[(o.indexOf(prof.set.cam)+1)%3];saveProf();applyView()}
@@ -2781,7 +2792,7 @@ $('gpback').onclick=endPreview;
 function openGarage(back){garBack=back;saveName();SR.ent=SR.ok&&!matchMedia('(prefers-reduced-motion: reduce)').matches?0:null;SR.entPrev=-1;SR.rot=-Math.PI/2;garage();show('gar')}
 $('bgar').onclick=()=>openGarage('menu');
 $('brand').onclick=()=>{prof.d=sanD(randD());saveProf();showroomSet([{d:prof.d,name:prof.name||'Du',me:true}]);garage()};
-$('bgarok').onclick=()=>{if(MP.r)pres({d:prof.d});if(garBack==='lobby'&&MP.r){show('lobby')}else show('menu')};
+$('bgarok').onclick=$('bgarx').onclick=()=>{if(MP.r)pres({d:prof.d});if(garBack==='lobby'&&MP.r){show('lobby')}else show('menu')};
 // settings
 let setBack='menu';
 function settings(){
