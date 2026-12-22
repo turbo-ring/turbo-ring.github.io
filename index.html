@@ -364,9 +364,11 @@ tr.me td{background:#fff6cc}
 .ph #hbtn{position:absolute;right:12px;display:grid;gap:8px}
 .ph #hbtn button{position:static;transform:none;min-height:38px;font-size:12px;padding:4px 10px}
 .ph #mini{left:50%;right:auto;transform:translateX(-50%)}
-@media(orientation:portrait){.ph #mini{width:96px;height:72px;top:92px}.ph #hbtn{top:92px}.ph #hl{gap:9px;padding:8px 10px}.ph #hl div{font-size:18px}.ph #hspd{font-size:24px}.ph #hr{min-width:0}.ph #rpm{display:none}.ph #lights{top:max(22%,170px)}.ph #cd{top:calc(max(22%,170px) + 90px)}.ph #radio{top:180px}}
+@media(orientation:portrait){.ph #padl{left:8px}.ph #padr{right:8px;gap:8px}.ph #khb{position:absolute;left:calc(13px*var(--ks));bottom:calc(92px*var(--ks) + 14px)}.ph #mini{width:96px;height:72px;top:92px}.ph #hbtn{top:92px}.ph #hl{gap:9px;padding:8px 10px}.ph #hl div{font-size:18px}.ph #hspd{font-size:24px}.ph #hr{min-width:0}.ph #rpm{display:none}.ph #lights{top:max(22%,170px)}.ph #cd{top:calc(max(22%,170px) + 90px)}.ph #radio{top:180px}}
 @media(orientation:landscape){.ph #mini{width:112px;height:84px;top:8px}.ph #hbtn{top:112px;grid-auto-flow:column}.ph #lights{top:100px;padding:10px 14px}.ph #lights i{width:44px;height:44px}.ph #cd{top:170px}.ph #radio{left:12px;top:76px;width:min(340px,42vw);transform:translate(0,-20px)}.ph #radio.on{transform:none}}
 @media(orientation:landscape) and (max-width:780px){.ph #hl{gap:10px;padding:6px 10px}.ph #hl div{font-size:17px}.ph #hl small{font-size:10px}.ph #hr{min-width:0}.ph #hspd{font-size:30px}.ph #rpm i{width:7px}}
+@media(orientation:portrait) and (max-width:380px),(orientation:landscape) and (max-width:620px){.ph #hl div:nth-child(4){display:none}}
+@media(orientation:portrait) and (max-width:340px){.ph #mini{left:42%}}
 #s-talk{background:linear-gradient(180deg,rgba(6,7,10,.55),rgba(6,7,10,.92))}
 #tk-kick{justify-self:start}
 #s-talk .tk-wrap{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));display:grid;gap:12px}
@@ -1386,7 +1388,7 @@ function frame(ts){
 let W=0,H=0,dpr=1;
 function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
   if(R3.ok){R3.ren.setPixelRatio(Math.min(dpr,prof.set.q==='hoch'?2:1));R3.ren.setSize(W,H,false);R3.cam.aspect=W/H;R3.cam.updateProjectionMatrix()}
-  showroomResize()}
+  padSize();showroomResize()}
 addEventListener('resize',resize);
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function drawCar2D(g,d){
@@ -2847,7 +2849,9 @@ $('s-set').querySelector('h2').addEventListener('click',()=>{const n=performance
 // keyboard hints in the race HUD: only on devices with a mouse or trackpad
 function keyHints(){const a=keyName(prof.set.kItem),h=keyName(prof.set.kHb);$('khik').textContent=a;$('khdk').textContent=h;$('kitk').textContent=a;$('khbk').textContent=h;
   $('hud').classList.toggle('kbd',matchMedia('(any-pointer: fine)').matches)}
-function applySettings(){keyHints();document.documentElement.style.setProperty('--ks',prof.set.ks);$('hud').classList.toggle('notouch',prof.set.touch==='off');applyView()}
+// phones: cap the button size so steering and pedals always fit next to each other (upright, the drift button sits above the brake)
+function padSize(){const cap=!isPhone()?9:innerWidth<innerHeight?(innerWidth-36)/364:(innerWidth-72)/438;document.documentElement.style.setProperty('--ks',Math.min(prof.set.ks,cap).toFixed(3))}
+function applySettings(){keyHints();padSize();$('hud').classList.toggle('notouch',prof.set.touch==='off');applyView()}
 $('bset').onclick=()=>{setBack='menu';rebind=null;settings();show('set')};
 $('bpset').onclick=()=>{setBack='pause';rebind=null;settings();show('set')};
 $('bsetok').onclick=()=>show(setBack==='pause'?'pause':'menu');
